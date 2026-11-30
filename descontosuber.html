@@ -621,11 +621,25 @@ async function carregarGastos() {
   } catch (e) { b.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 $('#selMes').addEventListener('change', () => GASTOS && renderGastos());
+function blocoLimite(L) {
+  if (!L) return null;
+  const titulo = 'Limite de ' + nomeMes(L.mes);
+  if (!L.temLimite) return h('div', { class: 'card', style: 'margin-bottom:18px' }, h('h3', { text: titulo }), h('p', { class: 'hint', style: 'margin:0', text: 'Você não tem limite cadastrado. Gasto neste mês: ' + brl(L.usado) + '.' }));
+  const pct = L.valor > 0 ? Math.min(100, Math.round(L.usado / L.valor * 100)) : 100, estourou = L.saldo < 0;
+  const cor = estourou ? 'var(--err)' : pct >= 80 ? 'var(--warn)' : 'var(--ok)';
+  return h('div', { class: 'card', style: 'margin-bottom:18px' },
+    h('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline' }, h('h3', { text: titulo }), h('span', { class: 'muted', style: 'font-size:.88rem', text: L.corretores + ' corretor' + (L.corretores === 1 ? '' : 'es') + ' × ' + brl(L.porCorretor) + ' · renova todo dia 1' })),
+    h('div', { class: 'kpis k3', style: 'margin:12px 0' },
+      h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Limite do mês' }), h('div', { class: 'n', text: brl(L.valor) })),
+      h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Usado' }), h('div', { class: 'n', text: brl(L.usado) }), h('div', { class: 's', text: (L.valor > 0 ? Math.round(L.usado / L.valor * 100) : 0) + '% do limite' })),
+      h('div', { class: 'kpi' }, h('div', { class: 'l', text: estourou ? 'Acima do limite' : 'Disponível' }), h('div', { class: 'n', style: 'color:' + cor, text: brl(Math.abs(L.saldo)) }))),
+    h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%;background:' + cor })));
+}
 function renderGastos() {
   const b = $('#gasBody'), mes = $('#selMes').value, G = GASTOS;
   const lista = G.rows.filter(r => !mes || r.mes === mes);
   const total = lista.reduce((a, r) => a + r.valor, 0);
-  b.replaceChildren(h('div', { class: 'kpis k3' },
+  b.replaceChildren(blocoLimite(G.limite) || '', h('div', { class: 'kpis k3' },
     h('div', { class: 'kpi dest' }, h('div', { class: 'l', text: 'Valor total' }), h('div', { class: 'n', text: brl(total) }), h('div', { class: 's', text: mes ? nomeMes(mes) : 'todos os meses' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Viagens' }), h('div', { class: 'n', text: lista.length }), h('div', { class: 's', text: lista.length === 1 ? 'corrida' : 'corridas' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Valor médio' }), h('div', { class: 'n', text: brl(lista.length ? total / lista.length : 0) }), h('div', { class: 's', text: 'por viagem' }))));
