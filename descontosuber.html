@@ -624,7 +624,7 @@ $('#selMes').addEventListener('change', () => GASTOS && renderGastos());
 function blocoLimite(L) {
   if (!L) return null;
   const titulo = 'Limite de ' + nomeMes(L.mes);
-  if (!L.temLimite) return h('div', { class: 'card', style: 'margin-bottom:18px' }, h('h3', { text: titulo }), h('p', { class: 'hint', style: 'margin:0', text: 'Você não tem limite cadastrado. Gasto neste mês: ' + brl(L.usado) + '.' }));
+  if (!L.temLimite) return h('div', { class: 'card', style: 'margin-bottom:18px' }, h('h3', { text: titulo }), h('p', { class: 'hint', style: 'margin:0', text: 'Você não tem limite cadastrado. Gasto neste mês: ' + brl(L.usado) + '.' + (L.motivo ? ' Motivo: ' + L.motivo + '. Avise o Marketing.' : '') }));
   const pct = L.valor > 0 ? Math.min(100, Math.round(L.usado / L.valor * 100)) : 100, estourou = L.saldo < 0;
   const cor = estourou ? 'var(--err)' : pct >= 80 ? 'var(--warn)' : 'var(--ok)';
   return h('div', { class: 'card', style: 'margin-bottom:18px' },
