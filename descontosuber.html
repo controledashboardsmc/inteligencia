@@ -628,7 +628,7 @@ function blocoLimite(L) {
   const pct = L.valor > 0 ? Math.min(100, Math.round(L.usado / L.valor * 100)) : 100, estourou = L.saldo < 0;
   const cor = estourou ? 'var(--err)' : pct >= 80 ? 'var(--warn)' : 'var(--ok)';
   return h('div', { class: 'card', style: 'margin-bottom:18px' },
-    h('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline' }, h('h3', { text: titulo }), h('span', { class: 'muted', style: 'font-size:.88rem', text: L.corretores + ' corretor' + (L.corretores === 1 ? '' : 'es') + ' × ' + brl(L.porCorretor) + ' · renova todo dia 1' })),
+    h('div', { style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline' }, h('h3', { text: titulo }), h('span', { class: 'muted', style: 'font-size:.88rem', text: 'Renova todo dia 1' })),
     h('div', { class: 'kpis k3', style: 'margin:12px 0' },
       h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Limite do mês' }), h('div', { class: 'n', text: brl(L.valor) })),
       h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Usado' }), h('div', { class: 'n', text: brl(L.usado) }), h('div', { class: 's', text: (L.valor > 0 ? Math.round(L.usado / L.valor * 100) : 0) + '% do limite' })),
