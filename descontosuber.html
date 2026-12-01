@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>UBER Metrocasa</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -319,7 +321,7 @@ dialog .acoes{margin-top:18px}
       <section id="vGastos" hidden>
         <div class="page-head">
           <div><h1>Gastos</h1><p>Histórico das suas corridas de Uber.</p></div>
-          <select class="inp" id="selMes" aria-label="Mês" style="max-width:240px"></select>
+          <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm" id="btnGasAtual">Atualizar</button><select class="inp" id="selMes" aria-label="Mês" style="max-width:240px"></select></div>
         </div>
         <div id="gasBody"><div class="load"><div class="spin"></div></div></div>
       </section>
@@ -413,7 +415,6 @@ dialog .acoes{margin-top:18px}
 <dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgM"></p><div id="dlgX"></div><div class="acoes"><button class="btn ghost sm" id="dlgNo" type="button">Cancelar</button><button class="btn sm" id="dlgOk" type="button">Confirmar</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -448,6 +449,20 @@ function toast(msg, bad) {
 }
 function carregando() { return h('div', { class: 'load' }, h('div', { class: 'spin' })); }
 
+/* ---------- leitor de Excel: baixado só quando for importar ou exportar (≈1 MB a menos na abertura) ---------- */
+let XLSX_P = null;
+function carregarXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (!XLSX_P) XLSX_P = new Promise((ok, falha) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    sc.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; sc.crossOrigin = 'anonymous';
+    sc.onload = () => ok(); sc.onerror = () => { XLSX_P = null; falha(new Error('Não consegui carregar o leitor de Excel. Confira a internet e tente de novo.')); };
+    document.head.append(sc);
+  });
+  return XLSX_P;
+}
+
 /* ---------- tema ---------- */
 (function () {
   let t = null; try { t = localStorage.getItem('uber-tema'); } catch (e) {}
@@ -463,6 +478,15 @@ function carregando() { return h('div', { class: 'load' }, h('div', { class: 'sp
 
 /* ---------- API ---------- */
 let TOKEN = store.get('uber-token') || '';
+let CACHE = {};                       // respostas recentes: trocar de aba não espera o servidor de novo
+const CACHE_MS = 3 * 60 * 1000;
+async function apiCache(action, forcar, data) {
+  const k = action + JSON.stringify(data || {}), c = CACHE[k];
+  if (!forcar && c && Date.now() - c.t < CACHE_MS) return c.p;
+  const p = api(action, Object.assign({}, data || {}, forcar ? { forcar: true } : {}));
+  CACHE[k] = { t: Date.now(), p }; p.catch(() => { if (CACHE[k] && CACHE[k].p === p) delete CACHE[k]; });
+  return p;
+}
 let SESSAO = null;
 async function api(action, data) {
   if (!API_URL || API_URL.indexOf('COLE_AQUI') === 0) throw new Error('A URL do Apps Script ainda não foi colocada no index.html (constante API_URL).');
@@ -501,13 +525,13 @@ $('#formLogin').addEventListener('submit', async ev => {
   ev.preventDefault(); const b = $('#lgBtn'); $('#lgErr').textContent = ''; b.disabled = true; b.textContent = 'Entrando...';
   try {
     const j = await api('login', { usuario: $('#lgUser').value, senha: $('#lgPass').value });
-    TOKEN = j.token; store.set('uber-token', TOKEN); $('#lgPass').value = '';
+    TOKEN = j.token; store.set('uber-token', TOKEN); store.set('uber-user', JSON.stringify({ nome: j.nome, perfil: j.perfil })); $('#lgPass').value = '';
     iniciar({ nome: j.nome, perfil: j.perfil });
   } catch (e) { $('#lgErr').textContent = e.message; }
   finally { b.disabled = false; b.textContent = 'Entrar'; }
 });
 function sair(expirou) {
-  $('#toast').className = 'toast'; TOKEN = ''; store.del('uber-token'); SESSAO = null;
+  $('#toast').className = 'toast'; TOKEN = ''; store.del('uber-token'); store.del('uber-user'); SESSAO = null; CACHE = {};
   $('#tela').hidden = true; $('#telaLogin').hidden = false;
   $('#vCorridas').hidden = true; $('#vConfig').hidden = true; $('#vGastos').hidden = true; $('#vHist').hidden = true; $('#vLim').hidden = true; GASTOS = null; HIST = null;
   if (expirou) $('#lgErr').textContent = 'Sua sessão terminou. Entre de novo.';
@@ -516,6 +540,9 @@ $('#navSair').addEventListener('click', () => sair(false));
 
 async function arrancar() {
   if (TOKEN) {
+    // abre na hora com os dados da sessão; se o token tiver expirado, a primeira chamada devolve para o login
+    let u = null; try { u = JSON.parse(store.get('uber-user') || 'null'); } catch (e) {}
+    if (u && u.nome && u.perfil) { iniciar(u); return; }
     try { const j = await api('me'); iniciar({ nome: j.nome, perfil: j.perfil }); return; } catch (e) { /* cai no login */ }
   }
   $('#telaLogin').hidden = false;
@@ -555,7 +582,7 @@ const ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"
 
 async function carregarCorridas() {
   const body = $('#corBody'); body.replaceChildren(carregando()); $('#bulk').hidden = true;
-  try { renderCorridas(await api('corridas')); }
+  try { renderCorridas(await api('corridas')); if (SESSAO && SESSAO.perfil !== 'ADM') apiCache('gastos').catch(() => {}); }
   catch (e) { body.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 function vazio(titulo, texto, ok) {
@@ -682,16 +709,17 @@ async function salvarCorridas(lote) {
 let GASTOS = null;
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const nomeMes = k => { const [y, m] = k.split('-'); return MESES[+m - 1] + ' de ' + y; };
-async function carregarGastos() {
+async function carregarGastos(forcar) {
   const b = $('#gasBody'); b.replaceChildren(carregando());
   try {
-    GASTOS = await api('gastos');
+    GASTOS = await apiCache('gastos', forcar === true);
     const meses = [...new Set(GASTOS.rows.map(r => r.mes).filter(Boolean))].sort().reverse();
     const sel = $('#selMes'), atual = sel.value; sel.replaceChildren(h('option', { value: '' }, 'Todos os meses'), ...meses.map(m => h('option', { value: m, selected: m === atual }, nomeMes(m))));
     sel.hidden = !meses.length; renderGastos();
   } catch (e) { b.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 $('#selMes').addEventListener('change', () => GASTOS && renderGastos());
+$('#btnGasAtual').addEventListener('click', () => carregarGastos(true));
 function seloStatus(bl) { return h('span', { class: 'chip ' + (bl ? 'bad' : 'ok'), style: 'height:30px;font-size:.82rem', text: bl ? 'Bloqueado' : 'Liberado' }); }
 function blocoLimite(L) {
   if (!L) return null;
@@ -730,17 +758,17 @@ function renderGastos() {
    ============================================================ */
 let HIST = null;
 const MAX_LINHAS_TELA = 1000;
-async function carregarHist() {
+async function carregarHist(forcar) {
   $('#histBody').replaceChildren(carregando());
   try {
-    HIST = await api('historicoAdm');
+    HIST = await apiCache('historicoAdm', forcar === true);
     const meses = [...new Set(HIST.rows.map(r => r.mes).filter(Boolean))].sort().reverse();
     const sel = $('#hMes'), atual = sel.value || meses[0] || '';
     sel.replaceChildren(h('option', { value: '' }, 'Todos os meses'), ...meses.map(m => h('option', { value: m, selected: m === atual }, nomeMes(m))));
     renderHist();
   } catch (e) { $('#histBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
-$('#btnHistAtual').addEventListener('click', carregarHist);
+$('#btnHistAtual').addEventListener('click', () => carregarHist(true));
 $('#hMes').addEventListener('change', () => HIST && renderHist());
 $('#hBusca').addEventListener('input', () => { clearTimeout(renderHist.t); renderHist.t = setTimeout(() => HIST && renderHist(), 250); });
 function renderHist() {
@@ -766,12 +794,12 @@ function renderHist() {
    LIMITES (ADM)
    ============================================================ */
 let LIM = null, LIM_BUSCA = '', LIM_FILTRO = 'todos';
-async function carregarLim() {
+async function carregarLim(forcar) {
   $('#limBody').replaceChildren(carregando());
-  try { LIM = await api('limites'); $('#limSub').textContent = 'Gasto de ' + nomeMes(LIM.mes) + ' contra o limite da aba Corretores. Renova todo dia 1.'; renderLim(); }
+  try { LIM = await apiCache('limites', forcar === true); $('#limSub').textContent = 'Gasto de ' + nomeMes(LIM.mes) + ' contra o limite da aba Corretores. Renova todo dia 1.'; renderLim(); }
   catch (e) { $('#limBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
-$('#btnLimAtual').addEventListener('click', carregarLim);
+$('#btnLimAtual').addEventListener('click', () => carregarLim(true));
 function renderLim() {
   const b = $('#limBody'), R = LIM.rows;
   const norm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -805,7 +833,7 @@ function renderLim() {
 }
 async function alternarBloqueio(r, btn) {
   btn.disabled = true;
-  try { await api('bloquear', { nome: r.nome, bloquear: !r.bloqueado }); r.bloqueado = !r.bloqueado; toast(r.nome + (r.bloqueado ? ' bloqueado' : ' desbloqueado')); renderLim(); }
+  try { await api('bloquear', { nome: r.nome, bloquear: !r.bloqueado }); r.bloqueado = !r.bloqueado; CACHE = {}; toast(r.nome + (r.bloqueado ? ' bloqueado' : ' desbloqueado')); renderLim(); }
   catch (e) { toast(e.message, true); btn.disabled = false; }
 }
 
@@ -923,9 +951,9 @@ $('#btnExport').addEventListener('click', async () => {
 });
 
 $('#btnRelatorio').addEventListener('click', async () => {
-  if (!window.XLSX) { toast('Biblioteca de Excel não carregou. Atualize a página.', true); return; }
   const btn = $('#btnRelatorio'); btn.disabled = true; btn.textContent = 'Gerando...';
   try {
+    await carregarXLSX();
     const [pn, vd] = await Promise.all([api('painel', { fechamento: FEC_SEL }), api('exportarVendas', { fechamento: FEC_SEL })]);
     const k = pn.kpis, wb = XLSX.utils.book_new();
     if (pn.tipo === 'BACKOFFICE') {
@@ -1036,7 +1064,8 @@ async function arquivoEscolhido(f) {
   const body = $('#impBody'); IMP = null; body.replaceChildren(carregando());
   try {
     if (f.size > 15 * 1024 * 1024) throw new Error('Arquivo muito grande (máximo 15 MB).');
-    IMP = lerPlanilha(await f.arrayBuffer(), f.name); renderImport();
+    const [buf] = await Promise.all([f.arrayBuffer(), carregarXLSX()]);
+    IMP = lerPlanilha(buf, f.name); renderImport();
   } catch (e) { body.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 $('#arquivo').addEventListener('change', e => { if (e.target.files[0]) arquivoEscolhido(e.target.files[0]); e.target.value = ''; });
