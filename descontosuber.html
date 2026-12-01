@@ -1013,7 +1013,7 @@ function lerPlanilha(buf, nomeArq) {
   const faltam = CAMPOS.filter(([c]) => melhor.mapa[c] === undefined && ['solicitante', 'valor'].includes(c)).map(x => x[1]);
   if (faltam.length) throw new Error('Coluna obrigatória não encontrada: ' + faltam.join(', ') + '.');
   const txt = x => x == null ? '' : String(x.w ?? x.v ?? '').trim();
-  const linhas = [], problemas = [], vistos = new Map();
+  const linhas = [], problemas = [], vistos = new Map(); let repetidos = 0;
   for (let r = melhor.r + 1; r <= rg.e.r; r++) {
     const g = c => melhor.mapa[c] === undefined ? undefined : cel(r, melhor.mapa[c]);
     const vazia = Object.values(melhor.mapa).every(c => !txt(cel(r, c)));
@@ -1027,10 +1027,10 @@ function lerPlanilha(buf, nomeArq) {
       superintendente: txt(g('superintendente')), diretor: txt(g('diretor')), departamento: txt(g('departamento')), linha: r + 1 };
     if (!l.solicitante) { problemas.push({ linha: l.linha, msg: 'sem nome do solicitante' }); continue; }
     if (isNaN(valor)) { problemas.push({ linha: l.linha, msg: 'valor inválido' }); continue; }
-    if (l.id) { if (vistos.has(l.id)) { problemas.push({ linha: l.linha, msg: 'ID da viagem repetido (igual ao da linha ' + vistos.get(l.id) + ')' }); continue; } vistos.set(l.id, l.linha); }
+    if (l.id) { if (vistos.has(l.id)) repetidos++; else vistos.set(l.id, l.linha); }
     linhas.push(l);
   }
-  return { nomeArq, linhas, problemas, mapa: melhor.mapa, cab: melhor.r };
+  return { nomeArq, linhas, problemas, repetidos, mapa: melhor.mapa, cab: melhor.r };
 }
 async function arquivoEscolhido(f) {
   const body = $('#impBody'); IMP = null; body.replaceChildren(carregando());
@@ -1053,6 +1053,7 @@ function renderImport() {
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Corridas' }), h('div', { class: 'n', text: I.linhas.length })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Solicitantes' }), h('div', { class: 'n', text: sol })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Valor total da base' }), h('div', { class: 'n', text: brl(total) }))));
+  if (I.repetidos) b.append(h('div', { class: 'alert ok', style: 'background:var(--surface);color:var(--muted)' }, I.repetidos + ' linha' + (I.repetidos > 1 ? 's têm' : ' tem') + ' ID da viagem repetido. Elas serão importadas normalmente, cada uma como uma corrida.'));
   let ignorar = null;
   if (I.problemas.length) {
     ignorar = h('input', { type: 'checkbox', id: 'ignProb' });
