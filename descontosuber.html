@@ -358,6 +358,7 @@ dialog .acoes{margin-top:18px}
             <button class="btn brand sm" id="btnRelatorio">Exportar relatório (Excel)</button>
             <button class="btn ghost sm" id="btnExport">Corridas (CSV)</button>
             <button class="btn danger sm" id="btnExcluirBase">Excluir esta base</button>
+            <button class="btn ghost sm" id="btnPainelAtual" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
           </div>
           <div id="painelBody"><div class="load"><div class="spin"></div></div></div>
         </div>
@@ -792,6 +793,10 @@ async function carregarPainel(fid) {
   } catch (e) { $('#painelBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 $('#selFec').addEventListener('change', e => carregarPainel(e.target.value));
+$('#btnPainelAtual').addEventListener('click', async () => {
+  const b = $('#btnPainelAtual'); b.disabled = true;
+  await carregarPainel(FEC_SEL || undefined); b.disabled = false; toast('Dados atualizados');
+});
 let BUSCA = '';
 function renderPainel() {
   const b = $('#painelBody'); b.replaceChildren();
