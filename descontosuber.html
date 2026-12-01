@@ -356,7 +356,7 @@ dialog .acoes{margin-top:18px}
           <div class="tools">
             <select class="inp" id="selFec" aria-label="Fechamento"></select>
             <button class="btn brand sm" id="btnRelatorio">Exportar relatório (Excel)</button>
-            <button class="btn ghost sm" id="btnExport">Só vendas (CSV)</button>
+            <button class="btn ghost sm" id="btnExport">Corridas (CSV)</button>
             <button class="btn danger sm" id="btnExcluirBase">Excluir esta base</button>
           </div>
           <div id="painelBody"><div class="load"><div class="spin"></div></div></div>
@@ -854,13 +854,13 @@ function desenharTabela() {
 }
 $('#btnExport').addEventListener('click', async () => {
   try {
-    const j = await api('exportarVendas', { fechamento: FEC_SEL });
-    const cab = ['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor', 'Cliente', 'Nº do processo'];
+    const j = await api('exportarVendas', { fechamento: FEC_SEL, todas: true });
+    const cab = ['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor', 'Foi venda?', 'Cliente', 'Nº do processo', 'Preenchido em'];
     const cel = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const linhas = j.rows.map(r => [r.id, r.data, r.solicitante, r.partida, r.destino, Number(r.valor).toFixed(2).replace('.', ','), r.superintendente, r.diretor, r.cliente, r.processo].map(cel).join(';'));
+    const linhas = j.rows.map(r => [r.id, r.data, r.solicitante, r.partida, r.destino, Number(r.valor).toFixed(2).replace('.', ','), r.superintendente, r.diretor, r.venda, r.cliente, r.processo, r.preenchidoEm].map(cel).join(';'));
     const blob = new Blob(['﻿' + [cab.map(cel).join(';'), ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: 'vendas-' + FEC_SEL + '.csv' }); document.body.append(a); a.click(); a.remove();
-    toast(j.rows.length + ' vendas exportadas');
+    const a = h('a', { href: URL.createObjectURL(blob), download: 'corridas-' + FEC_SEL + '.csv' }); document.body.append(a); a.click(); a.remove();
+    toast(j.rows.length + ' corridas exportadas');
   } catch (e) { toast(e.message, true); }
 });
 
