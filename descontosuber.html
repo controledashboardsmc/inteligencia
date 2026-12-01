@@ -81,7 +81,7 @@ button{cursor:pointer}
 /* ---------- Navegação lateral ---------- */
 .side{position:fixed;left:0;top:0;bottom:0;width:var(--side-w);background:var(--side-bg);display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 0;z-index:20}
 .side-marca{width:44px;height:auto;display:block;margin-bottom:24px}
-.nav-btn{position:relative;width:76px;border:0;background:none;color:var(--side-ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:14px;font-size:.74rem;font-weight:700;transition:color .15s,background-color .15s}
+.nav-btn{position:relative;width:76px;text-align:center;line-height:1.2;border:0;background:none;color:var(--side-ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:14px;font-size:.74rem;font-weight:700;transition:color .15s,background-color .15s}
 .nav-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav-btn:hover{color:var(--side-ativo);background:rgba(255,255,255,.06)}
 .nav-btn[aria-current="page"]{color:var(--side-ativo);background:rgba(255,255,255,.1)}
@@ -272,7 +272,13 @@ dialog .acoes{margin-top:18px}
       <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h9A1.5 1.5 0 0 1 19 4.5V6"/></svg>Gastos
     </button>
     <button class="nav-btn" id="navConfig" data-view="config" hidden>
-      <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></svg>ADM
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></svg>ADM Comercial
+    </button>
+    <button class="nav-btn" id="navBO" data-view="admbo" hidden>
+      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>ADM Backoffice
+    </button>
+    <button class="nav-btn" id="navImp" data-view="importar" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Importar
     </button>
     <button class="nav-btn" id="navHist" data-view="hist" hidden>
       <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>Histórico
@@ -299,7 +305,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== CORRIDAS ===== -->
       <section id="vCorridas" hidden>
         <div class="page-head">
-          <div><h1>Suas corridas</h1><p>Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.</p></div>
+          <div><h1>Suas corridas</h1><p id="corSub">Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.</p></div>
           <span class="chip" id="chipBase" hidden></span>
         </div>
         <div id="corBody"><div class="load"><div class="spin"></div></div></div>
@@ -343,10 +349,9 @@ dialog .acoes{margin-top:18px}
       <!-- ===== CONFIG ===== -->
       <section id="vConfig" hidden>
         <div class="page-head">
-          <div><h1>ADM</h1><p>Área restrita ao ADM: painéis, importação da base e acessos.</p></div>
+          <div><h1 id="admTit">ADM COMERCIAL</h1><p id="admSub">Área restrita ao ADM: painéis da base dos usuários e acessos.</p></div>
           <div class="pills" role="tablist" aria-label="Seções do ADM">
             <button class="pill" role="tab" data-sub="paineis" aria-selected="true">Painéis</button>
-            <button class="pill" role="tab" data-sub="importar" aria-selected="false">Importar base</button>
             <button class="pill" role="tab" data-sub="usuarios" aria-selected="false">Usuários</button>
           </div>
         </div>
@@ -367,7 +372,12 @@ dialog .acoes{margin-top:18px}
         <div id="subImportar" hidden>
           <div class="card">
             <h3>Importar nova base</h3>
-            <p class="hint">Aceita .xlsx, .xls ou .csv com as colunas: ID da viagem, data e hora, nome do solicitante, partida, destino, valor, superintendente e diretor. Ao publicar, esta base substitui a atual para os usuários. A anterior fica guardada na planilha.</p>
+            <p class="hint">Aceita .xlsx, .xls ou .csv com as colunas: ID da viagem, data e hora, nome do solicitante, partida, destino, valor, superintendente e diretor. Cada perfil tem a sua base: ao publicar, ela substitui só a base atual do mesmo tipo. A anterior fica guardada na planilha.</p>
+            <span class="lbl">Para quem é esta base?<span class="req">*</span></span>
+            <div class="pills" id="impTipo" style="margin:8px 0 16px">
+              <button class="pill" type="button" data-tipo="VENDAS" aria-pressed="false">Usuários: foi venda ou não</button>
+              <button class="pill" type="button" data-tipo="BACKOFFICE" aria-pressed="false">BACKOFFICE: motivo da corrida</button>
+            </div>
             <label class="drop" id="drop" for="arquivo"><b>Clique para escolher o arquivo</b><span>ou arraste a planilha para cá</span></label>
             <input type="file" id="arquivo" class="sr" accept=".xlsx,.xls,.csv">
             <div id="impBody" style="margin-top:16px"></div>
@@ -377,14 +387,14 @@ dialog .acoes{margin-top:18px}
         <!-- Usuários -->
         <div id="subUsuarios" hidden>
           <div class="card" style="margin-bottom:16px">
-            <h3>Novo acesso</h3>
-            <p class="hint">Para que a pessoa veja as corridas dela, o nome de usuário precisa ser o mesmo nome do solicitante na planilha (maiúsculas e acentos não importam).</p>
+            <h3 id="nuTit">Novo acesso</h3>
+            <p class="hint"><span id="nuDica">Para que a pessoa veja as corridas dela, o nome de usuário precisa ser o mesmo nome do solicitante na planilha (maiúsculas e acentos não importam).</span></p>
             <form class="form-row" id="formUser" autocomplete="off">
               <div class="field"><label for="nuNome">Nome de usuário</label><input class="inp" id="nuNome" required maxlength="80"></div>
               <div class="field"><label for="nuSenha">Senha</label>
                 <div class="inp-pw"><input class="inp" id="nuSenha" type="text" required minlength="6" autocomplete="off"><button type="button" id="nuGerar">Gerar</button></div>
               </div>
-              <div class="field"><label for="nuPerfil">Perfil</label><select class="inp" id="nuPerfil"><option value="USER">Usuário</option><option value="ADM">ADM</option></select></div>
+              <div class="field"><label for="nuPerfil">Perfil</label><select class="inp" id="nuPerfil"><option value="USER">Usuário</option><option value="BACKOFFICE">BACKOFFICE</option><option value="ADM">ADM</option></select></div>
               <button class="btn brand" type="submit">Criar acesso</button>
             </form>
             <div id="semAcessoBox" hidden style="margin-top:16px"><span class="lbl">Solicitantes da base atual sem acesso (clique para preencher o nome)</span><div class="chips" id="semAcesso"></div></div>
@@ -512,23 +522,34 @@ async function arrancar() {
 }
 function iniciar(u) {
   $('#toast').className = 'toast'; SESSAO = u; $('#telaLogin').hidden = true; $('#tela').hidden = false;
-  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = u.perfil === 'ADM' ? 'ADM' : 'USUÁRIO';
+  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = u.perfil === 'ADM' ? 'ADM' : u.perfil === 'BACKOFFICE' ? 'BACKOFFICE' : 'USUÁRIO';
   $('#avatar').textContent = (u.nome.trim()[0] || '?').toUpperCase();
   const adm = u.perfil === 'ADM';
-  $('#navConfig').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm; $('#navGastos').hidden = adm;
+  $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm; $('#navGastos').hidden = adm;
+  const bo = u.perfil === 'BACKOFFICE';
+  $('#navGastos').lastChild.textContent = bo ? 'Histórico' : 'Gastos'; $('#vGastos h1').textContent = bo ? 'Histórico' : 'Gastos';
+  $('#corSub').textContent = bo ? 'Informe o motivo de cada corrida. O campo é obrigatório.' : 'Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.';
   mostrar(adm ? 'config' : 'corridas');
 }
 function mostrar(v) {
-  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim';
+  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim';
   $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
-  if (v === 'corridas') carregarCorridas(); else if (v === 'gastos') carregarGastos(); else if (v === 'hist') carregarHist(); else if (v === 'lim') carregarLim(); else subir('paineis');
+  if (v === 'corridas') carregarCorridas(); else if (v === 'gastos') carregarGastos(); else if (v === 'hist') carregarHist(); else if (v === 'lim') carregarLim(); else if (v === 'importar') subir('importar');
+  else {
+    const bo = v === 'admbo', mudou = MODO_PAINEL !== (bo ? 'BACKOFFICE' : 'VENDAS');
+    MODO_PAINEL = bo ? 'BACKOFFICE' : 'VENDAS'; if (mudou) { FEC_SEL = ''; DIM = 'solicitante'; PF = { q: '', sup: '', dir: '' }; BUSCA = ''; }
+    $('#admTit').textContent = bo ? 'ADM BACKOFFICE' : 'ADM COMERCIAL';
+    $('#admSub').textContent = bo ? 'Painéis e acessos do BACKOFFICE: motivo das corridas por solicitante e departamento.' : 'Área restrita ao ADM: painéis da base dos usuários e acessos.';
+    $('#senhaCriada').hidden = true;
+    subir('paineis');
+  }
 }
 $$('.nav-btn[data-view]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.view)));
 
 /* ============================================================
    CORRIDAS (usuário)
    ============================================================ */
-let RIDES = [];
+let RIDES = [], MODO_BO = false;
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
 const ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>';
 
@@ -554,8 +575,9 @@ function renderCorridas(res) {
   body.append(h('div', { class: 'progress' }, h('b', { text: res.preenchidas + ' de ' + res.total }), h('span', { text: 'corridas preenchidas' }),
     h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }))));
   const lista = h('div', { class: 'rides' }); body.append(lista);
-  RIDES = res.rows.map(r => ({ d: r, orig: { venda: r.venda, cliente: r.cliente, processo: r.processo },
-    ui: { venda: r.venda, cliente: r.cliente, processo: r.processo }, el: null }));
+  MODO_BO = res.tipo === 'BACKOFFICE';
+  RIDES = res.rows.map(r => ({ d: r, orig: { venda: r.venda, cliente: r.cliente, processo: r.processo, motivo: r.motivo || '' },
+    ui: { venda: r.venda, cliente: r.cliente, processo: r.processo, motivo: r.motivo || '' }, el: null }));
   RIDES.forEach(R => { R.el = montarCorrida(R); lista.append(R.el); atualizarCorrida(R); });
   atualizarBulk();
 }
@@ -567,8 +589,17 @@ function montarCorrida(R) {
     h('div', { class: 'route' },
       h('div', {}, h('span', { class: 'k', text: 'Partida' }), h('span', { class: 'v', text: d.partida || '-' })),
       h('div', {}, h('span', { class: 'k', text: 'Destino' }), h('span', { class: 'v', text: d.destino || '-' })),
-      (d.superintendente || d.diretor) && h('div', {}, h('span', { class: 'k', text: 'Gestão' }), h('span', { class: 'v muted', text: [d.superintendente, d.diretor].filter(Boolean).join(' · ') }))));
+      (d.superintendente || d.diretor) && h('div', {}, h('span', { class: 'k', text: MODO_BO ? 'Depto.' : 'Gestão' }), h('span', { class: 'v muted', text: [d.superintendente, d.diretor].filter(Boolean).join(' · ') }))));
 
+  if (MODO_BO) {
+    const mot = h('textarea', { class: 'inp mot', maxlength: '300', rows: '2', placeholder: 'Ex.: visita ao stand, entrega de documentos, reunião com cliente', style: 'height:auto;min-height:46px;padding:11px 14px;resize:vertical' });
+    const sv = h('button', { class: 'btn brand sv', type: 'button', text: 'Salvar' });
+    mot.value = R.ui.motivo;
+    mot.addEventListener('input', () => { R.ui.motivo = mot.value; atualizarCorrida(R); atualizarBulk(); });
+    sv.addEventListener('click', () => salvarCorridas([R]));
+    return h('article', { class: 'ride' }, info, h('div', { class: 'ride-form', style: 'grid-template-columns:minmax(0,1fr) auto' },
+      h('div', { class: 'field' }, h('label', {}, 'Motivo da corrida', h('span', { class: 'req', text: '*' })), mot), sv, h('div', { class: 'ride-hint' })));
+  }
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Foi venda?' },
     h('button', { type: 'button', 'data-v': 'SIM', 'aria-pressed': 'false', text: 'Foi venda' }),
     h('button', { type: 'button', 'data-v': 'NÃO', 'aria-pressed': 'false', text: 'Não foi venda' }));
@@ -594,15 +625,24 @@ function montarCorrida(R) {
   return h('article', { class: 'ride' }, info, form);
 }
 function faltas(R) {
+  if (MODO_BO) return R.ui.motivo.trim().length < 3 ? ['o motivo da corrida'] : [];
   const f = []; if (!R.ui.venda) f.push('marque se foi venda ou não');
   else if (R.ui.venda === 'SIM') { if (R.ui.cliente.trim().length < 2) f.push('nome do cliente'); if (!R.ui.processo.trim()) f.push('número do processo'); }
   return f;
 }
-const salva = R => R.orig.venda !== '';
+const salva = R => MODO_BO ? R.orig.motivo !== '' : R.orig.venda !== '';
 function suja(R) {
+  if (MODO_BO) return R.ui.motivo.trim() !== R.orig.motivo;
   return R.ui.venda !== R.orig.venda || (R.ui.venda === 'SIM' && (R.ui.cliente.trim() !== R.orig.cliente || R.ui.processo.trim() !== R.orig.processo));
 }
 function atualizarCorrida(R) {
+  if (MODO_BO) {
+    const el = R.el, f = faltas(R), s = suja(R);
+    el.classList.toggle('dirty', s); el.classList.toggle('saved', salva(R) && !s);
+    const sv = $('.sv', el); sv.disabled = !(s && !f.length); sv.textContent = salva(R) && !s ? 'Salvo' : 'Salvar';
+    $('.ride-hint', el).textContent = s && f.length ? 'Falta: ' + f.join(' e ') + ' (mínimo 3 letras).' : '';
+    return;
+  }
   const el = R.el, sim = R.ui.venda === 'SIM', nao = R.ui.venda === 'NÃO', f = faltas(R), s = suja(R);
   $$('.seg button', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === R.ui.venda)));
   const cli = $('.cli', el), proc = $('.proc', el);
@@ -631,7 +671,7 @@ async function salvarCorridas(lote) {
   }
   $$('.sv,#btnSalvarTodas').forEach(b => b.disabled = true);
   try {
-    const res = await api('salvar', { itens: lote.map(R => ({ chave: R.d.chave, venda: R.ui.venda, cliente: R.ui.cliente.trim(), processo: R.ui.processo.trim() })) });
+    const res = await api('salvar', { itens: lote.map(R => MODO_BO ? { chave: R.d.chave, motivo: R.ui.motivo.trim() } : { chave: R.d.chave, venda: R.ui.venda, cliente: R.ui.cliente.trim(), processo: R.ui.processo.trim() }) });
     renderCorridas(res); toast(res.concluido ? 'Tudo preenchido. Obrigado!' : (lote.length > 1 ? lote.length + ' corridas salvas' : 'Corrida salva'));
   } catch (e) { toast(e.message, true); RIDES.forEach(atualizarCorrida); atualizarBulk(); }
 }
@@ -773,6 +813,9 @@ async function alternarBloqueio(r, btn) {
    CONFIG: sub-abas
    ============================================================ */
 function subir(s) {
+  const atual = s === 'importar' ? 'importar' : MODO_PAINEL === 'BACKOFFICE' ? 'admbo' : 'config';
+  $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === atual ? 'page' : 'false'));
+  $('#vConfig .page-head').hidden = s === 'importar';
   $$('.pill[data-sub]').forEach(p => p.setAttribute('aria-selected', String(p.dataset.sub === s)));
   $('#subPaineis').hidden = s !== 'paineis'; $('#subImportar').hidden = s !== 'importar'; $('#subUsuarios').hidden = s !== 'usuarios';
   if (s === 'paineis') carregarPainel(); if (s === 'usuarios') carregarUsuarios();
@@ -780,11 +823,11 @@ function subir(s) {
 $$('.pill[data-sub]').forEach(p => p.addEventListener('click', () => subir(p.dataset.sub)));
 
 /* ---------- Painéis ---------- */
-let PAINEL = null, DIM = 'solicitante', FEC_SEL = '';
+let PAINEL = null, DIM = 'solicitante', FEC_SEL = '', MODO_PAINEL = 'VENDAS';
 async function carregarPainel(fid) {
   $('#painelBody').replaceChildren(carregando());
   try {
-    PAINEL = await api('painel', fid ? { fechamento: fid } : {});
+    PAINEL = await api('painel', fid ? { fechamento: fid, tipo: MODO_PAINEL } : { tipo: MODO_PAINEL });
     FEC_SEL = PAINEL.fechamento || '';
     const sel = $('#selFec'); sel.replaceChildren();
     PAINEL.fechamentos.forEach(f => sel.append(h('option', { value: f.id, selected: f.id === FEC_SEL }, f.id + ' · importado em ' + f.importadoEm + (f.ativo ? ' (ativo)' : ''))));
@@ -800,22 +843,29 @@ $('#btnPainelAtual').addEventListener('click', async () => {
 let BUSCA = '';
 function renderPainel() {
   const b = $('#painelBody'); b.replaceChildren();
-  if (PAINEL.vazio) { b.append(vazio('Nenhuma base importada', 'Use a aba "Importar base" para carregar a planilha de corridas.', false)); return; }
+  if (PAINEL.vazio) { b.append(vazio(MODO_PAINEL === 'BACKOFFICE' ? 'Nenhuma base do BACKOFFICE importada' : 'Nenhuma base importada', 'Use a aba "Importar" na barra lateral para carregar a planilha de corridas.', false)); return; }
   const k = PAINEL.kpis, pct = k.totalCorridas ? Math.round(k.preenchidas / k.totalCorridas * 100) : 0;
-  b.append(h('div', { class: 'kpis' },
+  const BO = PAINEL.tipo === 'BACKOFFICE';
+  if (BO) b.append(h('div', { class: 'kpis' },
+    h('div', { class: 'kpi dest' }, h('div', { class: 'l', text: 'Com motivo informado' }), h('div', { class: 'n', text: brl(k.vendasValor) }), h('div', { class: 's', text: k.vendasQtd + ' corrida' + (k.vendasQtd === 1 ? '' : 's') })),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Sem motivo' }), h('div', { class: 'n', text: brl(k.pendentesValor) }), h('div', { class: 's', text: k.pendentesQtd + ' corrida' + (k.pendentesQtd === 1 ? '' : 's') })),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Preenchimento' }), h('div', { class: 'n', text: pct + '%' }), h('div', { class: 's', text: k.preenchidas + ' de ' + k.totalCorridas + ' corridas' })),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Base BACKOFFICE' }), h('div', { class: 'n', text: PAINEL.fechamento }), h('div', { class: 's', text: k.totalCorridas + ' corridas importadas' }))));
+  else b.append(h('div', { class: 'kpis' },
     h('div', { class: 'kpi dest' }, h('div', { class: 'l', text: 'Vendas confirmadas' }), h('div', { class: 'n', text: brl(k.vendasValor) }), h('div', { class: 's', text: k.vendasQtd + ' corrida' + (k.vendasQtd === 1 ? '' : 's') })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Aguardando preenchimento' }), h('div', { class: 'n', text: brl(k.pendentesValor) }), h('div', { class: 's', text: k.pendentesQtd + ' corrida' + (k.pendentesQtd === 1 ? '' : 's') + ' (fora do total confirmado)' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Preenchimento' }), h('div', { class: 'n', text: pct + '%' }), h('div', { class: 's', text: k.preenchidas + ' de ' + k.totalCorridas + ' corridas' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Base' }), h('div', { class: 'n', text: PAINEL.fechamento }), h('div', { class: 's', text: k.totalCorridas + ' corridas importadas' }))));
 
-  const nomes = { solicitante: 'Solicitante', superintendente: 'Superintendente', diretor: 'Diretor' };
+  const nomes = BO ? { solicitante: 'Solicitante', superintendente: 'Departamento' } : { solicitante: 'Solicitante', superintendente: 'Superintendente', diretor: 'Diretor' };
+  if (!nomes[DIM]) DIM = 'solicitante';
   const pills = h('div', { class: 'pills' }, Object.keys(nomes).map(d => h('button', { class: 'pill', 'aria-pressed': String(d === DIM), onclick: () => { DIM = d; renderPainel(); } }, nomes[d])));
   const busca = h('input', { class: 'inp', type: 'search', placeholder: 'Buscar por nome', value: BUSCA, 'aria-label': 'Buscar por nome' });
   busca.addEventListener('input', () => { BUSCA = busca.value; desenharTabela(); });
   b.append(h('div', { class: 'tools' }, pills, busca));
   const tb = h('div', { id: 'tabPainel' }); b.append(tb);
   b.append(h('div', { id: 'boxPend', style: 'margin-top:28px' }));
-  b.append(h('p', { class: 'nota', text: 'Corridas marcadas como "não foi venda" ficam fora de todos os valores. Corridas ainda sem resposta aparecem na tabela "Corridas sem preenchimento" e não entram no valor confirmado.' }));
+  if (!BO) b.append(h('p', { class: 'nota', text: 'Corridas marcadas como "não foi venda" ficam fora de todos os valores. Corridas ainda sem resposta aparecem na tabela "Corridas sem preenchimento" e não entram no valor confirmado.' }));
   desenharTabela(); desenharPend();
 }
 let PF = { q: '', sup: '', dir: '' };
@@ -830,18 +880,18 @@ function desenharPend() {
   q.addEventListener('input', () => { PF.q = q.value; clearTimeout(desenharPend.t); desenharPend.t = setTimeout(() => { desenharPend(); const n = $('#boxPend input[type=search]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
   const totalPend = lista.reduce((a, p) => a + p.pendQtd, 0);
   const rows = lista.map(p => h('tr', {}, h('td', {}, h('b', { text: p.nome }), !p.temAcesso && h('span', { class: 'chip warn', style: 'margin-left:8px', text: 'sem login' })),
-    h('td', { text: p.sups.join(', ') || '-' }), h('td', { text: p.dirs.join(', ') || '-' }),
+    h('td', { text: p.sups.join(', ') || '-' }), PAINEL.tipo !== 'BACKOFFICE' && h('td', { text: p.dirs.join(', ') || '-' }),
     h('td', { class: 'r', text: p.pendQtd + ' de ' + p.total }), h('td', { class: 'r muted', text: brl(p.pendValor) })));
   if (!rows.length) rows.push(h('tr', {}, h('td', { colspan: '5', class: 'muted', text: all.length ? 'Nenhum solicitante com esses filtros.' : 'Todos os solicitantes preencheram as corridas.' })));
   box.replaceChildren(h('h3', { style: 'margin:0 0 4px', text: 'Quem ainda não preencheu' }),
     h('p', { class: 'nota', style: 'margin:0 0 12px', text: lista.length + ' solicitante' + (lista.length === 1 ? '' : 's') + ' com ' + totalPend + ' corrida' + (totalPend === 1 ? '' : 's') + ' sem resposta nesta base.' }),
-    h('div', { class: 'tools' }, q, sel('Superintendente', sups, 'sup'), sel('Diretor', dirs, 'dir')),
-    h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Solicitante' }), h('th', { text: 'Superintendente' }), h('th', { text: 'Diretor' }), h('th', { class: 'r', text: 'Sem resposta' }), h('th', { class: 'r', text: 'Valor aguardando' }))), h('tbody', {}, rows))));
+    h('div', { class: 'tools' }, q, sel(PAINEL.tipo === 'BACKOFFICE' ? 'Departamento' : 'Superintendente', sups, 'sup'), PAINEL.tipo !== 'BACKOFFICE' && sel('Diretor', dirs, 'dir')),
+    h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Solicitante' }), h('th', { text: PAINEL.tipo === 'BACKOFFICE' ? 'Departamento' : 'Superintendente' }), PAINEL.tipo !== 'BACKOFFICE' && h('th', { text: 'Diretor' }), h('th', { class: 'r', text: 'Sem resposta' }), h('th', { class: 'r', text: 'Valor aguardando' }))), h('tbody', {}, rows))));
 }
 function desenharTabela() {
   const el = $('#tabPainel'); if (!el) return;
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const q = norm(BUSCA.trim()), rot = { solicitante: 'Solicitante', superintendente: 'Superintendente', diretor: 'Diretor' }[DIM];
+  const q = norm(BUSCA.trim()), rot = (PAINEL.tipo === 'BACKOFFICE' ? { solicitante: 'Solicitante', superintendente: 'Departamento' } : { solicitante: 'Solicitante', superintendente: 'Superintendente', diretor: 'Diretor' })[DIM];
   const base = PAINEL.grupos[DIM].filter(g => !q || norm(g.nome).includes(q));
   function tabela(titulo, sub, lista, qk, vk, vazioTxt, destaque) {
     const max = Math.max(1, ...lista.map(g => g[vk]));
@@ -854,15 +904,18 @@ function desenharTabela() {
       h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: rot }), h('th', { class: 'r', text: 'Corridas' }), h('th', { class: 'r', text: 'Valor' }))), h('tbody', {}, rows))));
   }
   el.replaceChildren(
-    tabela('Vendas confirmadas', 'Só corridas marcadas como "foi venda".', base.filter(g => g.qtd > 0).sort((a, b) => b.valor - a.valor), 'qtd', 'valor', 'Nenhuma venda confirmada ainda.', false),
-    tabela('Corridas sem preenchimento', 'Valor das corridas que os usuários ainda não responderam. Não entra no total confirmado.', base.filter(g => g.pendQtd > 0).sort((a, b) => b.pendValor - a.pendValor), 'pendQtd', 'pendValor', 'Nenhuma corrida pendente.', true));
+    tabela(PAINEL.tipo === 'BACKOFFICE' ? 'Corridas com motivo' : 'Vendas confirmadas', PAINEL.tipo === 'BACKOFFICE' ? 'Corridas em que o BACKOFFICE já informou o motivo.' : 'Só corridas marcadas como "foi venda".', base.filter(g => g.qtd > 0).sort((a, b) => b.valor - a.valor), 'qtd', 'valor', PAINEL.tipo === 'BACKOFFICE' ? 'Nenhum motivo informado ainda.' : 'Nenhuma venda confirmada ainda.', false),
+    tabela('Corridas sem preenchimento', PAINEL.tipo === 'BACKOFFICE' ? 'Corridas em que o BACKOFFICE ainda não informou o motivo.' : 'Valor das corridas que os usuários ainda não responderam. Não entra no total confirmado.', base.filter(g => g.pendQtd > 0).sort((a, b) => b.pendValor - a.pendValor), 'pendQtd', 'pendValor', 'Nenhuma corrida pendente.', true));
 }
 $('#btnExport').addEventListener('click', async () => {
   try {
     const j = await api('exportarVendas', { fechamento: FEC_SEL, todas: true });
-    const cab = ['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor', 'Foi venda?', 'Cliente', 'Nº do processo', 'Preenchido em'];
+    const BOx = j.tipo === 'BACKOFFICE';
+    const cab = BOx ? ['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Departamento', 'Motivo', 'Preenchido em']
+      : ['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor', 'Foi venda?', 'Cliente', 'Nº do processo', 'Preenchido em'];
     const cel = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const linhas = j.rows.map(r => [r.id, r.data, r.solicitante, r.partida, r.destino, Number(r.valor).toFixed(2).replace('.', ','), r.superintendente, r.diretor, r.venda, r.cliente, r.processo, r.preenchidoEm].map(cel).join(';'));
+    const linhas = j.rows.map(r => { const v = Number(r.valor).toFixed(2).replace('.', ','); return (BOx ? [r.id, r.data, r.solicitante, r.partida, r.destino, v, r.superintendente, r.motivo, r.preenchidoEm]
+      : [r.id, r.data, r.solicitante, r.partida, r.destino, v, r.superintendente, r.diretor, r.venda, r.cliente, r.processo, r.preenchidoEm]).map(cel).join(';'); });
     const blob = new Blob(['﻿' + [cab.map(cel).join(';'), ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = h('a', { href: URL.createObjectURL(blob), download: 'corridas-' + FEC_SEL + '.csv' }); document.body.append(a); a.click(); a.remove();
     toast(j.rows.length + ' corridas exportadas');
@@ -875,6 +928,20 @@ $('#btnRelatorio').addEventListener('click', async () => {
   try {
     const [pn, vd] = await Promise.all([api('painel', { fechamento: FEC_SEL }), api('exportarVendas', { fechamento: FEC_SEL })]);
     const k = pn.kpis, wb = XLSX.utils.book_new();
+    if (pn.tipo === 'BACKOFFICE') {
+      const cm = vd.rows.filter(r => r.motivo && r.motivo !== 'Sem resposta');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Relatório de corridas Uber BACKOFFICE - base ' + pn.fechamento], [],
+        ['Corridas importadas', k.totalCorridas], ['Com motivo informado (qtd)', k.vendasQtd], ['Com motivo informado (R$)', k.vendasValor],
+        ['Sem motivo (qtd)', k.pendentesQtd], ['Sem motivo (R$)', k.pendentesValor], ['Valor total da base (R$)', Math.round((k.vendasValor + k.pendentesValor) * 100) / 100]]), 'Resumo');
+      const grpB = (nome, aba) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[nome, 'Com motivo (qtd)', 'Com motivo (R$)', 'Sem motivo (qtd)', 'Sem motivo (R$)', 'Total (R$)'],
+        ...pn.grupos[aba].map(g => [g.nome, g.qtd, g.valor, g.pendQtd, g.pendValor, Math.round((g.valor + g.pendValor) * 100) / 100])]), nome);
+      grpB('Solicitante', 'solicitante'); grpB('Departamento', 'superintendente');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['ID da viagem', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor (R$)', 'Departamento', 'Motivo', 'Preenchido em'],
+        ...vd.rows.map(r => [r.id, r.data, r.solicitante, r.partida, r.destino, r.valor, r.superintendente, r.motivo, r.preenchidoEm])]), 'Motivos');
+      XLSX.writeFile(wb, 'relatorio-backoffice-' + pn.fechamento + '.xlsx');
+      toast('Relatório BACKOFFICE da base ' + pn.fechamento + ' gerado (' + cm.length + ' com motivo)');
+      return;
+    }
     const resumo = [['Relatório de corridas Uber - base ' + pn.fechamento], [],
       ['Corridas importadas', k.totalCorridas], ['Corridas preenchidas', k.preenchidas], ['Vendas confirmadas (qtd)', k.vendasQtd],
       ['Vendas confirmadas (R$)', k.vendasValor], ['Aguardando preenchimento (qtd)', k.pendentesQtd], ['Aguardando preenchimento (R$)', k.pendentesValor], [],
@@ -911,10 +978,12 @@ const CAMPOS = [
   ['destino', 'Destino', k => k.includes('DESTINO')],
   ['valor', 'Valor', k => k.includes('VALOR')],
   ['superintendente', 'Superintendente', k => k.includes('SUPERINT')],
-  ['diretor', 'Diretor', k => k.includes('DIRETOR')]
+  ['diretor', 'Diretor', k => k.includes('DIRETOR')],
+  ['departamento', 'Departamento', k => k.includes('DEPART') || k === 'DEPTO' || k.includes('SETOR') || k.includes('AREA')]
 ];
 const chaveCab = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-let IMP = null;
+let IMP = null, IMP_TIPO = '';
+$$('#impTipo .pill').forEach(p => p.addEventListener('click', () => { IMP_TIPO = p.dataset.tipo; $$('#impTipo .pill').forEach(x => x.setAttribute('aria-pressed', String(x === p))); if (IMP) renderImport(); }));
 function valorBR(v) {
   if (typeof v === 'number') return isFinite(v) ? v : NaN;
   let s = String(v == null ? '' : v).replace(/[^\d.,-]/g, ''); if (!s) return NaN;
@@ -955,7 +1024,7 @@ function lerPlanilha(buf, nomeArq) {
     }
     const vc = g('valor'); const valor = vc ? (vc.t === 'n' ? vc.v : valorBR(vc.v ?? vc.w)) : NaN;
     const l = { id: txt(g('id')), data, solicitante: txt(g('solicitante')), partida: txt(g('partida')), destino: txt(g('destino')), valor,
-      superintendente: txt(g('superintendente')), diretor: txt(g('diretor')), linha: r + 1 };
+      superintendente: txt(g('superintendente')), diretor: txt(g('diretor')), departamento: txt(g('departamento')), linha: r + 1 };
     if (!l.solicitante) { problemas.push({ linha: l.linha, msg: 'sem nome do solicitante' }); continue; }
     if (isNaN(valor)) { problemas.push({ linha: l.linha, msg: 'valor inválido' }); continue; }
     if (l.id) { if (vistos.has(l.id)) { problemas.push({ linha: l.linha, msg: 'ID da viagem repetido (igual ao da linha ' + vistos.get(l.id) + ')' }); continue; } vistos.set(l.id, l.linha); }
@@ -979,7 +1048,7 @@ drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) a
 function renderImport() {
   const b = $('#impBody'); b.replaceChildren(); const I = IMP;
   const total = I.linhas.reduce((a, l) => a + l.valor, 0), sol = new Set(I.linhas.map(l => l.solicitante.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').toUpperCase())).size;
-  b.append(h('div', { class: 'maps' }, CAMPOS.map(([c, nome]) => h('span', { class: 'chip ' + (I.mapa[c] !== undefined ? 'ok' : 'warn'), text: nome + (I.mapa[c] !== undefined ? '' : ' (não achei)') }))));
+  b.append(h('div', { class: 'maps' }, CAMPOS.filter(([c]) => IMP_TIPO === 'BACKOFFICE' ? !['superintendente', 'diretor'].includes(c) : c !== 'departamento').map(([c, nome]) => h('span', { class: 'chip ' + (I.mapa[c] !== undefined ? 'ok' : 'warn'), text: nome + (I.mapa[c] !== undefined ? '' : ' (não achei)') }))));
   b.append(h('div', { class: 'kpis k3' },
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Corridas' }), h('div', { class: 'n', text: I.linhas.length })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Solicitantes' }), h('div', { class: 'n', text: sol })),
@@ -992,21 +1061,22 @@ function renderImport() {
       h('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700' }, ignorar, 'Entendi, publicar mesmo assim sem essas linhas')));
   }
   const prev = I.linhas.slice(0, 8);
-  b.append(h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['ID', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor'].map(t => h('th', { class: t === 'Valor' ? 'r' : '', text: t })))),
-    h('tbody', {}, prev.map(l => h('tr', {}, h('td', { text: l.id }), h('td', { text: l.data }), h('td', { text: l.solicitante }), h('td', { text: l.partida }), h('td', { text: l.destino }), h('td', { class: 'r', text: brl(l.valor) }), h('td', { text: l.superintendente }), h('td', { text: l.diretor })))))));
+  b.append(h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, (IMP_TIPO === 'BACKOFFICE' ? ['ID', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Departamento'] : ['ID', 'Data e hora', 'Solicitante', 'Partida', 'Destino', 'Valor', 'Superintendente', 'Diretor']).map(t => h('th', { class: t === 'Valor' ? 'r' : '', text: t })))),
+    h('tbody', {}, prev.map(l => h('tr', {}, h('td', { text: l.id }), h('td', { text: l.data }), h('td', { text: l.solicitante }), h('td', { text: l.partida }), h('td', { text: l.destino }), h('td', { class: 'r', text: brl(l.valor) }), ...(IMP_TIPO === 'BACKOFFICE' ? [h('td', { text: l.departamento })] : [h('td', { text: l.superintendente }), h('td', { text: l.diretor })])))))));
   if (I.linhas.length > 8) b.append(h('p', { class: 'nota', text: 'Mostrando 8 de ' + I.linhas.length + ' corridas.' }));
-  const pub = h('button', { class: 'btn brand', style: 'margin-top:16px', disabled: !I.linhas.length || !!I.problemas.length, text: 'Publicar nova base' });
-  if (ignorar) ignorar.addEventListener('change', () => pub.disabled = !ignorar.checked || !I.linhas.length);
+  const pub = h('button', { class: 'btn brand', style: 'margin-top:16px', disabled: !IMP_TIPO || !I.linhas.length || !!I.problemas.length, text: IMP_TIPO ? 'Publicar base de ' + (IMP_TIPO === 'BACKOFFICE' ? 'BACKOFFICE' : 'usuários') : 'Escolha para quem é a base' });
+  if (ignorar) ignorar.addEventListener('change', () => pub.disabled = !IMP_TIPO || !ignorar.checked || !I.linhas.length);
   pub.addEventListener('click', publicar); b.append(pub);
 }
 async function publicar() {
-  const ok = await modal({ titulo: 'Publicar nova base?', msg: 'Os usuários passam a ver só as corridas desta planilha. A base atual deixa de aparecer para eles (os dados continuam guardados na planilha). Confirma?', ok: 'Publicar' });
+  const quem = IMP_TIPO === 'BACKOFFICE' ? 'o BACKOFFICE' : 'os usuários';
+  const ok = await modal({ titulo: 'Publicar base para ' + quem + '?', msg: 'A base atual de ' + quem + ' deixa de aparecer para eles e passa a valer esta (os dados antigos continuam guardados na planilha). A base do outro perfil não muda. Confirma?', ok: 'Publicar' });
   if (!ok) return;
   const b = $('#impBody'); const btn = $('#impBody .btn.brand'); if (btn) { btn.disabled = true; btn.textContent = 'Publicando...'; }
   try {
-    const j = await api('importar', { arquivo: IMP.nomeArq, linhas: IMP.linhas.map(({ linha, ...r }) => r) });
-    IMP = null; b.replaceChildren(h('div', { class: 'alert ok' }, 'Base ' + j.fechamento + ' publicada: ' + j.corridas + ' corridas de ' + j.solicitantes + ' solicitantes.'),
-      h('div', { class: 'acoes', style: 'justify-content:flex-start' }, h('button', { class: 'btn ghost sm', onclick: () => subir('usuarios') }, 'Conferir acessos dos solicitantes'), h('button', { class: 'btn ghost sm', onclick: () => subir('paineis') }, 'Ver painéis')));
+    const j = await api('importar', { tipo: IMP_TIPO, arquivo: IMP.nomeArq, linhas: IMP.linhas.map(({ linha, departamento, ...r }) => IMP_TIPO === 'BACKOFFICE' ? { ...r, superintendente: departamento, diretor: '' } : r) });
+    IMP = null; b.replaceChildren(h('div', { class: 'alert ok' }, 'Base ' + j.fechamento + ' (' + (j.tipo === 'BACKOFFICE' ? 'BACKOFFICE' : 'usuários') + ') publicada: ' + j.corridas + ' corridas de ' + j.solicitantes + ' solicitantes.'),
+      h('div', { class: 'acoes', style: 'justify-content:flex-start' }, h('button', { class: 'btn ghost sm', onclick: () => { mostrar('config'); subir('usuarios'); } }, 'Conferir acessos dos solicitantes'), h('button', { class: 'btn ghost sm', onclick: () => mostrar('config') }, 'Ver painéis')));
     toast('Base publicada');
   } catch (e) { toast(e.message, true); if (btn) { btn.disabled = false; btn.textContent = 'Publicar nova base'; } }
 }
@@ -1019,16 +1089,20 @@ function gerarSenha() {
 $('#nuGerar').addEventListener('click', () => { $('#nuSenha').value = gerarSenha(); });
 async function carregarUsuarios() {
   try {
-    const j = await api('usuarios'); const tb = $('#tbUsers'); tb.replaceChildren();
+    const BOu = MODO_PAINEL === 'BACKOFFICE', sp = $('#nuPerfil'), antes = sp.value;
+    sp.replaceChildren(...(BOu ? [h('option', { value: 'BACKOFFICE' }, 'BACKOFFICE')] : [h('option', { value: 'USER' }, 'Usuário'), h('option', { value: 'ADM' }, 'ADM')]));
+    if ([...sp.options].some(o => o.value === antes)) sp.value = antes;
+    $('#nuTit').textContent = BOu ? 'Novo acesso BACKOFFICE' : 'Novo acesso';
+    const j = await api('usuarios', { tipo: MODO_PAINEL }); const tb = $('#tbUsers'); tb.replaceChildren();
     j.usuarios.forEach(u => {
       const eu = SESSAO && u.nome.toLowerCase() === SESSAO.nome.toLowerCase();
-      tb.append(h('tr', {}, h('td', {}, h('b', { text: u.nome }), eu && h('span', { class: 'chip', style: 'margin-left:8px', text: 'você' })), h('td', { text: u.perfil === 'ADM' ? 'ADM' : 'Usuário' }),
+      tb.append(h('tr', {}, h('td', {}, h('b', { text: u.nome }), eu && h('span', { class: 'chip', style: 'margin-left:8px', text: 'você' })), h('td', { text: u.perfil === 'ADM' ? 'ADM' : u.perfil === 'BACKOFFICE' ? 'BACKOFFICE' : 'Usuário' }),
         h('td', {}, h('span', { class: 'status' + (u.ativo ? '' : ' off'), text: u.ativo ? 'Ativo' : 'Desativado' })), h('td', { class: 'muted', text: u.criado }),
         h('td', {}, h('div', { class: 'acoes' }, h('button', { class: 'btn ghost sm', onclick: () => redefinir(u.nome) }, 'Nova senha'),
           !eu && h('button', { class: 'btn danger sm', onclick: () => alternar(u) }, u.ativo ? 'Desativar' : 'Reativar')))));
     });
     const box = $('#semAcessoBox'), ch = $('#semAcesso'); ch.replaceChildren(); box.hidden = !j.semAcesso.length;
-    j.semAcesso.forEach(n => ch.append(h('button', { type: 'button', class: 'chip-btn', onclick: () => { $('#nuNome').value = n; $('#nuPerfil').value = 'USER'; if (!$('#nuSenha').value) $('#nuSenha').value = gerarSenha(); $('#nuSenha').focus(); } }, n)));
+    j.semAcesso.forEach(n => ch.append(h('button', { type: 'button', class: 'chip-btn', onclick: () => { $('#nuNome').value = n; $('#nuPerfil').value = MODO_PAINEL === 'BACKOFFICE' ? 'BACKOFFICE' : 'USER'; if (!$('#nuSenha').value) $('#nuSenha').value = gerarSenha(); $('#nuSenha').focus(); } }, n)));
   } catch (e) { toast(e.message, true); }
 }
 function mostrarSenha(nome, senha) {
@@ -1041,7 +1115,7 @@ $('#formUser').addEventListener('submit', async ev => {
   ev.preventDefault(); const nome = $('#nuNome').value.trim(), senha = $('#nuSenha').value;
   try {
     await api('addUsuario', { nome, senha, perfil: $('#nuPerfil').value });
-    mostrarSenha(nome, senha); $('#nuNome').value = ''; $('#nuSenha').value = ''; $('#nuPerfil').value = 'USER'; toast('Acesso criado'); carregarUsuarios();
+    mostrarSenha(nome, senha); $('#nuNome').value = ''; $('#nuSenha').value = ''; $('#nuPerfil').value = MODO_PAINEL === 'BACKOFFICE' ? 'BACKOFFICE' : 'USER'; toast('Acesso criado'); carregarUsuarios();
   } catch (e) { toast(e.message, true); }
 });
 async function redefinir(nome) {
