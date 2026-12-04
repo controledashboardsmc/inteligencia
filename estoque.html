@@ -113,7 +113,7 @@ button{cursor:pointer}
 
 /* Tabela */
 .tablewrap{overflow-x:auto}
-table{width:100%;min-width:920px;border-collapse:collapse}
+table{width:100%;min-width:1040px;border-collapse:collapse}
 thead th{text-align:right;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
 thead th:first-child{text-align:left}thead th:hover{color:var(--ink)}thead th .ar{color:var(--brand);font-size:9px}
 tbody td{padding:11px 12px;font-size:.86rem;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -180,6 +180,7 @@ footer{margin-top:28px;text-align:center;font-size:.76rem;color:var(--muted);lin
           <div class="fg"><label for="fReg">Região</label><select id="fReg"><option value="">Todas</option></select></div>
           <div class="fg"><label for="fAds">Anúncio Ads</label><select id="fAds"><option value="">Todos</option></select></div>
           <div class="fg"><label for="fTip">Tipologia</label><select id="fTip"><option value="">Todas</option></select></div>
+          <div class="fg"><label for="fCat">Cat. uso</label><select id="fCat"><option value="">Todas</option></select></div>
         </div>
         <div class="sortrow"><span class="sortlabel">Ordenar por</span><div class="seg" id="fSort"></div></div>
       </div>
@@ -216,7 +217,7 @@ const SNAP=[
   {emp:"VILA CARRAO",estoque:114,tipologia:"114 1D + OFFICE",categoria:"56 HIS-1 / 58 HIS-2",regiao:"ZONA LESTE",vendasJul:27,ads:"EM PRODUÇÃO",meta:23,vendasAgo:1}
 ];
 let DATA=[...SNAP], src={k:'snap',t:'Snapshot da imagem (4 de N)'}, totalVendasAgo=12, dataRef="10/08/2026", mesAnt="mês anterior", mesAtu="mês atual", partial=true;
-let sortKey='vendasJul', sortDir=-1, fReg='', fAds='', fBusca='', fTip='';
+let sortKey='vendasJul', sortDir=-1, fReg='', fAds='', fBusca='', fTip='', fCat='';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -234,6 +235,14 @@ function tipoTipos(s){
     .map(x=>x.replace(/\(.*?\)/g,'')        // remove "(quantidade)"
              .replace(/\s*\+\s*/g,' + ')     // padroniza espaços do +
              .replace(/\s+/g,' ').trim().toUpperCase())
+    .filter(Boolean);
+}
+// CAT. USO vem como "40 HIS-1 / 55 HIS-2 / 4 R2V": quantidade + categoria, separadas por "/".
+// Remove a quantidade inicial e devolve só as categorias (HIS-1, HIS-2, R2V...).
+function catTipos(s){
+  return String(s||'')
+    .split(/[\/,;]/)
+    .map(x=>x.replace(/\(.*?\)/g,'').replace(/^\s*\d+\s+(?=[A-Za-z])/,'').replace(/\s+/g,' ').trim().toUpperCase())
     .filter(Boolean);
 }
 function tipoTipo(s){return tipoTipos(s)[0]||'-';}
@@ -303,7 +312,7 @@ const mk=el=>{el.innerHTML=`<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y
 
 /* -------- filtros/ordenação -------- */
 const SORTS=[['vendasJul','Vd ant.'],['vendasAgo','Vd atual'],['estoque','Estoque'],['meta','Meta atual'],['vso','VSO']];
-function filtered(){const nq=fBusca?norm(fBusca):'';return DATA.filter(d=>(!fReg||d.regiao===fReg)&&(!fAds||d.ads===fAds)&&(!fTip||tipoTipos(d.tipologia).includes(fTip))&&(!nq||norm(d.emp).includes(nq)));}
+function filtered(){const nq=fBusca?norm(fBusca):'';return DATA.filter(d=>(!fReg||d.regiao===fReg)&&(!fAds||d.ads===fAds)&&(!fTip||tipoTipos(d.tipologia).includes(fTip))&&(!fCat||catTipos(d.categoria).includes(fCat))&&(!nq||norm(d.emp).includes(nq)));}
 function withCalc(d){const oferta=(d.estoque||0)+(d.vendasJul||0)+LANCAMENTOS;const vso=oferta?d.vendasJul/oferta:0;return{...d,vso,oferta,gap:(d.meta||0)-(d.vendasAgo||0)};}
 function sorted(){const arr=filtered().map(withCalc);arr.sort((a,b)=>{let x=a[sortKey],y=b[sortKey];if(sortKey==='emp'){return (''+x).localeCompare(''+y,'pt')*sortDir;}return ((x||0)-(y||0))*sortDir;});return arr;}
 
@@ -320,6 +329,8 @@ function render(){
   $('fReg').innerHTML='<option value="">Todas</option>'+regs.map(r=>`<option ${r===fReg?'selected':''}>${esc(r)}</option>`).join('');
   $('fAds').innerHTML='<option value="">Todos</option>'+ads.map(a=>`<option ${a===fAds?'selected':''}>${esc(a)}</option>`).join('');
   $('fTip').innerHTML='<option value="">Todas</option>'+tips.map(t=>`<option ${t===fTip?'selected':''}>${esc(t)}</option>`).join('');
+  const cats=[...new Set(DATA.flatMap(d=>catTipos(d.categoria)))].sort();
+  $('fCat').innerHTML='<option value="">Todas</option>'+cats.map(t=>`<option ${t===fCat?'selected':''}>${esc(t)}</option>`).join('');
   $('fSort').innerHTML=SORTS.map(([k,l])=>`<button type="button" aria-pressed="${sortKey===k}" data-k="${k}">${esc(l)}</button>`).join('');
   $('fSort').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.getAttribute('data-k');if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=(k==='emp')?1:-1;}render();});
 
@@ -342,10 +353,10 @@ function render(){
   // TABELA primeiro (nunca depende do Chart.js)
   const th=(k,l,r=true)=>`<th data-k="${k}" style="${r?'':'text-align:left'}">${esc(l)} ${sortKey===k?`<span class="ar">${sortDir<0?'▼':'▲'}</span>`:''}</th>`;
   let body='';rows.forEach(d=>{const vso=d.vso, cls=vso>=0.2?'g':vso>=0.1?'a':'r';
-    body+=`<tr><td>${esc(d.emp)}</td><td>${num(d.estoque)}</td><td style="text-align:left">${esc(d.regiao||'-')}</td><td style="text-align:left">${esc(d.tipologia||'-')}</td><td>${num(d.vendasJul)}</td><td><span class="pill ${cls}">${fpct(d.vso)}</span></td><td>${num(d.meta)}</td><td>${num(d.vendasAgo)}</td><td>${num(d.gap)}</td><td style="text-align:left"><span class="tag ${/PRODUC|SIM|ATIVO/i.test(d.ads)?'on':''}">${esc(d.ads||'-')}</span></td></tr>`;});
-  if(!rows.length)body=`<tr><td colspan="10"><div class="empty"><b>Nenhum empreendimento encontrado</b>Ajuste a busca ou os filtros.</div></td></tr>`;
+    body+=`<tr><td>${esc(d.emp)}</td><td>${num(d.estoque)}</td><td style="text-align:left">${esc(d.regiao||'-')}</td><td style="text-align:left">${esc(d.tipologia||'-')}</td><td style="text-align:left">${esc(d.categoria||'-')}</td><td>${num(d.vendasJul)}</td><td><span class="pill ${cls}">${fpct(d.vso)}</span></td><td>${num(d.meta)}</td><td>${num(d.vendasAgo)}</td><td>${num(d.gap)}</td><td style="text-align:left"><span class="tag ${/PRODUC|SIM|ATIVO/i.test(d.ads)?'on':''}">${esc(d.ads||'-')}</span></td></tr>`;});
+  if(!rows.length)body=`<tr><td colspan="11"><div class="empty"><b>Nenhum empreendimento encontrado</b>Ajuste a busca ou os filtros.</div></td></tr>`;
   $('tblSub').textContent=`${rows.length} de ${DATA.length}`;
-  $('tbl').innerHTML=`<table><thead><tr>${th('emp','Empreendimento',false)}${th('estoque','Estoque')}<th style="text-align:left">Região</th><th style="text-align:left">Tipologia</th>${th('vendasJul','Vd ant.')}${th('vso','VSO')}${th('meta','Meta atual')}${th('vendasAgo','Vd atual')}${th('gap','Gap')}<th style="text-align:left">Ads</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>Total</td><td>${num(tEst)}</td><td></td><td></td><td>${num(tJul)}</td><td>${fpct(vsoTot)}</td><td>${num(tMeta)}</td><td>${num(tAgo)}</td><td>${num(tMeta-tAgo)}</td><td></td></tr></tfoot></table>`;
+  $('tbl').innerHTML=`<table><thead><tr>${th('emp','Empreendimento',false)}${th('estoque','Estoque')}<th style="text-align:left">Região</th><th style="text-align:left">Tipologia</th><th style="text-align:left">Cat. uso</th>${th('vendasJul','Vd ant.')}${th('vso','VSO')}${th('meta','Meta atual')}${th('vendasAgo','Vd atual')}${th('gap','Gap')}<th style="text-align:left">Ads</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>Total</td><td>${num(tEst)}</td><td></td><td></td><td></td><td>${num(tJul)}</td><td>${fpct(vsoTot)}</td><td>${num(tMeta)}</td><td>${num(tAgo)}</td><td>${num(tMeta-tAgo)}</td><td></td></tr></tfoot></table>`;
   $('tbl').querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{const k=h.getAttribute('data-k');if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=(k==='emp')?1:-1;}render();});
 
   // GRÁFICOS (isolados)
@@ -400,6 +411,7 @@ window.addEventListener('hashchange',()=>mostrarAba(location.hash.slice(1),true)
 $('fReg').onchange=e=>{fReg=e.target.value;render();};
 $('fAds').onchange=e=>{fAds=e.target.value;render();};
 $('fTip').onchange=e=>{fTip=e.target.value;render();};
+$('fCat').onchange=e=>{fCat=e.target.value;render();};
 $('fBusca').oninput=e=>{fBusca=e.target.value;$('fBuscaX').style.display=fBusca?'block':'none';render();};
 $('fBuscaX').onclick=()=>{fBusca='';$('fBusca').value='';$('fBuscaX').style.display='none';$('fBusca').focus();render();};
 
