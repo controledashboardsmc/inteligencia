@@ -199,6 +199,8 @@ tr.tot td{font-weight:800;background:var(--surface)}
 .status.off{color:var(--muted)}
 .status.off::before{background:var(--muted)}
 .acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#tbUsers .acoes{flex-wrap:nowrap}
+#tbUsers td{white-space:nowrap}
 
 /* ---------- Modal / toast ---------- */
 dialog{border:0;border-radius:22px;padding:26px;max-width:min(460px,92vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.35)}
@@ -280,6 +282,9 @@ dialog .acoes{margin-top:18px}
     <button class="nav-btn" id="navConfig" data-view="config" hidden>
       <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>UBER Comercial
     </button>
+    <button class="nav-btn" id="navEquipe" data-view="equipe" hidden>
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>Equipe
+    </button>
     <button class="nav-btn" id="navVendas" data-view="vendas" hidden>
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
@@ -334,6 +339,25 @@ dialog .acoes{margin-top:18px}
           <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm" id="btnGasAtual">Atualizar</button><select class="inp" id="selMes" aria-label="Mês" style="max-width:240px"></select></div>
         </div>
         <div id="gasBody"><div class="load"><div class="spin"></div></div></div>
+      </section>
+
+      <!-- ===== EQUIPE (SUPERINTENDENTE / DIRETOR) ===== -->
+      <section id="vEquipe" hidden>
+        <div class="page-head">
+          <div><h1>Sua equipe</h1><p id="eqSub">Acompanhamento de quem responde a você. Somente visualização.</p></div>
+          <div class="pills" role="tablist" aria-label="Seções da equipe">
+            <button class="pill" role="tab" data-eq="cor" aria-selected="true">Descontos Uber</button>
+            <button class="pill" role="tab" data-eq="gas" aria-selected="false">Gastos e limites Uber</button>
+            <button class="pill" role="tab" data-eq="nr" aria-selected="false">Vendas não encontradas</button>
+          </div>
+        </div>
+        <div class="tools">
+          <select class="inp" id="eqSup" aria-label="Superintendente" style="max-width:260px;height:40px" hidden></select>
+          <input class="inp" id="eqBusca" type="search" placeholder="Buscar pessoa" aria-label="Buscar pessoa" style="max-width:240px;height:40px">
+          <button class="btn brand sm" id="eqExcel">Exportar equipe (Excel)</button>
+          <button class="btn ghost sm" id="eqAtual" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
+        </div>
+        <div id="eqBody"><div class="load"><div class="spin"></div></div></div>
       </section>
 
       <!-- ===== VENDAS NÃO RASTREADAS (USUÁRIO) ===== -->
@@ -442,7 +466,7 @@ dialog .acoes{margin-top:18px}
         <div id="subUsuarios" hidden>
           <div class="card" style="margin-bottom:16px">
             <h3 id="nuTit">Novo acesso</h3>
-            <p class="hint"><span id="nuDica">Para que a pessoa veja as corridas dela, o nome de usuário precisa ser o mesmo nome do solicitante na planilha (maiúsculas e acentos não importam).</span></p>
+            <p class="hint"><span id="nuDica">Para que a pessoa veja as corridas dela, o nome de usuário precisa ser o mesmo nome do solicitante na planilha (maiúsculas e acentos não importam). Depois de criar, defina na lista abaixo a quem cada usuário responde.</span></p>
             <form class="form-row" id="formUser" autocomplete="off">
               <div class="field"><label for="nuNome">Nome de usuário</label><input class="inp" id="nuNome" required maxlength="80"></div>
               <div class="field"><label for="nuSenha">Senha</label>
@@ -455,7 +479,7 @@ dialog .acoes{margin-top:18px}
             <div id="senhaCriada" class="alert ok" hidden style="margin:16px 0 0"></div>
           </div>
           <div class="tbl-wrap"><table>
-            <thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Criado em</th><th></th></tr></thead>
+            <thead><tr><th>Usuário</th><th>Perfil</th><th class="hier">Responde a Superintendente</th><th class="hier">Responde a Diretor</th><th>Status</th><th>Criado em</th><th></th></tr></thead>
             <tbody id="tbUsers"></tbody>
           </table></div>
         </div>
@@ -585,7 +609,7 @@ $('#formLogin').addEventListener('submit', async ev => {
 function sair(expirou) {
   $('#toast').className = 'toast'; TOKEN = ''; store.del('uber-token'); store.del('uber-user'); SESSAO = null; CACHE = {};
   $('#tela').hidden = true; $('#telaLogin').hidden = false;
-  $('#vCorridas').hidden = true; $('#vConfig').hidden = true; $('#vGastos').hidden = true; $('#vHist').hidden = true; $('#vLim').hidden = true; $('#vVendas').hidden = true; $('#vVendasAdm').hidden = true; GASTOS = null; HIST = null;
+  $('#vCorridas').hidden = true; $('#vConfig').hidden = true; $('#vGastos').hidden = true; $('#vHist').hidden = true; $('#vLim').hidden = true; $('#vVendas').hidden = true; $('#vVendasAdm').hidden = true; $('#vEquipe').hidden = true; GASTOS = null; HIST = null;
   if (expirou) $('#lgErr').textContent = 'Sua sessão terminou. Entre de novo.';
 }
 $('#navSair').addEventListener('click', () => sair(false));
@@ -601,21 +625,23 @@ async function arrancar() {
 }
 function iniciar(u) {
   $('#toast').className = 'toast'; SESSAO = u; $('#telaLogin').hidden = true; $('#tela').hidden = false;
-  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = u.perfil === 'ADM' ? 'ADM' : u.perfil === 'BACKOFFICE' ? 'BACKOFFICE' : 'USUÁRIO';
+  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = NOME_PERFIL[u.perfil] ? NOME_PERFIL[u.perfil].toUpperCase() : 'USUÁRIO';
   $('#avatar').textContent = (u.nome.trim()[0] || '?').toUpperCase();
-  const adm = u.perfil === 'ADM';
+  const adm = u.perfil === 'ADM', lider = u.perfil === 'SUPERINTENDENTE' || u.perfil === 'DIRETOR';
+  $('#navEquipe').hidden = !lider;
   $('#navVendas').hidden = u.perfil !== 'USER'; $('#navVendasAdm').hidden = !adm;
-  $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm; $('#navGastos').hidden = adm || u.perfil === 'BACKOFFICE';
+  $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm || lider; $('#navGastos').hidden = adm || lider || u.perfil === 'BACKOFFICE';
   const bo = u.perfil === 'BACKOFFICE';
   $('#navCorridas .nl').textContent = bo ? 'Motivos Uber' : 'Descontos Uber'; $('#corTit').textContent = bo ? 'Motivos Uber' : 'Descontos Uber';
   setBadge('navCorridas', 0); setBadge('navVendas', 0);
-  if (!adm) api('pendencias').then(p => { setBadge('navCorridas', p.corridas); setBadge('navVendas', p.vendas); }).catch(() => {});
+  if (!adm && !lider) api('pendencias').then(p => { setBadge('navCorridas', p.corridas); setBadge('navVendas', p.vendas); }).catch(() => {});
   $('#corSub').textContent = bo ? 'Informe o motivo de cada corrida. O campo é obrigatório.' : 'Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.';
-  mostrar(adm ? 'config' : 'corridas');
+  mostrar(adm ? 'config' : lider ? 'equipe' : 'corridas');
 }
 function mostrar(v) {
-  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas';
+  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas'; $('#vEquipe').hidden = v !== 'equipe';
   $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  if (v === 'equipe') { carregarEquipe(); return; }
   if (v === 'vendas') { carregarVendasNR(); return; }
   if (v === 'admvendas') { subNR('painel'); return; }
   if (v === 'corridas') carregarCorridas(); else if (v === 'gastos') carregarGastos(); else if (v === 'hist') carregarHist(); else if (v === 'lim') carregarLim(); else if (v === 'importar') subir('importar');
@@ -643,6 +669,7 @@ function setBadge(id, n) {
   if (!e) { e = h('span', { class: 'badge' }); b.append(e); }
   e.textContent = n > 99 ? '99+' : n; e.setAttribute('aria-label', n + ' pendente' + (n > 1 ? 's' : ''));
 }
+const NOME_PERFIL = { ADM: 'ADM', USER: 'Usuário', BACKOFFICE: 'BACKOFFICE', SUPERINTENDENTE: 'Superintendente', DIRETOR: 'Diretor' };
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
 const ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>';
 
@@ -1491,6 +1518,81 @@ $('#formCamp').addEventListener('submit', async ev => {
   finally { CAMP_SALVANDO = false; btn.disabled = false; btn.textContent = 'Cadastrar'; }
 });
 
+/* ============================================================
+   EQUIPE (SUPERINTENDENTE / DIRETOR) — somente leitura
+   ============================================================ */
+let EQ = null, EQ_SEC = 'cor';
+async function carregarEquipe() {
+  $('#eqBody').replaceChildren(carregando());
+  try {
+    EQ = await api('equipe');
+    const dir = EQ.perfil === 'DIRETOR', sel = $('#eqSup'), atual = sel.value;
+    const sups = [...new Set(EQ.membros.map(m => m.sup).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    sel.replaceChildren(h('option', { value: '' }, 'Superintendente: todos'), ...sups.map(x => h('option', { value: x, selected: x === atual }, x)), h('option', { value: '__sem', selected: atual === '__sem' }, 'Sem superintendente'));
+    sel.hidden = !dir;
+    $('#eqSub').textContent = (dir ? 'Usuários que respondem a você e às equipes dos seus superintendentes.' : 'Usuários que respondem a você.') + ' Somente visualização.';
+    renderEquipe();
+  } catch (e) { $('#eqBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
+}
+$$('.pill[data-eq]').forEach(p => p.addEventListener('click', () => { EQ_SEC = p.dataset.eq; $$('.pill[data-eq]').forEach(x => x.setAttribute('aria-selected', String(x === p))); if (EQ) renderEquipe(); }));
+$('#eqSup').addEventListener('change', () => EQ && renderEquipe());
+$('#eqBusca').addEventListener('input', () => { clearTimeout(renderEquipe.t); renderEquipe.t = setTimeout(() => EQ && renderEquipe(), 250); });
+$('#eqAtual').addEventListener('click', async () => { await carregarEquipe(); toast('Dados atualizados'); });
+function membrosFiltrados() {
+  const s = $('#eqSup').value, n = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), q = n($('#eqBusca').value.trim());
+  return EQ.membros.filter(m => (!s || (s === '__sem' ? !m.sup : m.sup === s)) && (!q || n(m.nome).includes(q)));
+}
+function renderEquipe() {
+  const b = $('#eqBody'), M = membrosFiltrados(); b.replaceChildren();
+  if (!EQ.membros.length) { b.append(vazio('Ninguém na sua equipe ainda', 'O Marketing ainda não ligou usuários a você. Peça ao ADM para preencher "Responde a" na lista de usuários.', false)); return; }
+  const kpi = (l, n, s, dest) => h('div', { class: 'kpi' + (dest ? ' dest' : '') }, h('div', { class: 'l', text: l }), h('div', { class: 'n', text: n }), s && h('div', { class: 's', text: s }));
+  const tabela = (cab, linhas, vaziaTxt) => h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, cab.map(([t, r]) => h('th', { class: r ? 'r' : '', text: t })))),
+    h('tbody', {}, linhas.length ? linhas : h('tr', {}, h('td', { colspan: String(cab.length), class: 'muted', text: vaziaTxt })))));
+  const barra = (feito, total) => { const p = total ? Math.round(feito / total * 100) : 0, cor = total && feito === total ? 'var(--ok)' : p > 0 ? 'var(--warn)' : 'var(--err)'; return h('div', { class: 'mini' }, h('div', { class: 'b' }, h('i', { style: 'width:' + p + '%;background:' + cor })), h('span', { text: feito + ' de ' + total })); };
+  const status = (feito, total) => !total ? h('span', { class: 'muted', text: 'Sem itens' }) : h('span', { class: 'chip ' + (feito === total ? 'ok' : 'bad'), text: feito === total ? 'Concluído' : 'Pendente' });
+  const quem = m => h('td', {}, h('b', { text: m.nome }), m.sup && h('div', { class: 'muted', style: 'font-size:.8rem', text: 'Sup.: ' + m.sup }));
+  if (EQ_SEC === 'cor') {
+    const t = M.reduce((a, m) => ({ total: a.total + m.cor.total, pre: a.pre + m.cor.preenchidas, vv: a.vv + m.cor.vendasValor, nv: a.nv + m.cor.naoValor, pv: a.pv + m.cor.pendValor }), { total: 0, pre: 0, vv: 0, nv: 0, pv: 0 });
+    b.append(h('div', { class: 'kpis' }, kpi('Preenchimento', (t.total ? Math.round(t.pre / t.total * 100) : 0) + '%', t.pre + ' de ' + t.total + ' corridas', true),
+      kpi('Vendas confirmadas', brl(t.vv)), kpi('Não foi venda (desconto)', brl(t.nv)), kpi('Aguardando resposta', brl(t.pv))));
+    if (!EQ.bases.descontos) b.append(h('div', { class: 'alert warn', text: 'Não há base de Descontos Uber ativa no momento.' }));
+    b.append(tabela([['Pessoa'], ['Preenchidas', 1], ['Vendas', 1], ['Não foi venda', 1], ['Aguardando', 1], ['Status']],
+      M.slice().sort((a, c) => (c.cor.total - c.cor.preenchidas) - (a.cor.total - a.cor.preenchidas)).map(m => h('tr', {}, quem(m), h('td', { class: 'r' }, barra(m.cor.preenchidas, m.cor.total)),
+        h('td', { class: 'r', text: m.cor.vendasQtd + ' · ' + brl(m.cor.vendasValor) }), h('td', { class: 'r', text: m.cor.naoQtd + ' · ' + brl(m.cor.naoValor) }), h('td', { class: 'r muted', text: brl(m.cor.pendValor) }), h('td', {}, status(m.cor.preenchidas, m.cor.total)))), 'Ninguém com esses filtros.'));
+    if (EQ.bases.descontos) b.append(h('p', { class: 'nota', text: 'Base ativa: ' + EQ.bases.descontos + '.' }));
+  } else if (EQ_SEC === 'gas') {
+    const acima = M.filter(m => m.gasto.saldo !== null && m.gasto.saldo < 0), usado = M.reduce((a, m) => a + m.gasto.usado, 0), lim = M.reduce((a, m) => a + (m.gasto.limite || 0), 0);
+    b.append(h('div', { class: 'kpis' }, kpi('Gasto no mês', brl(usado), nomeMes(EQ.mes), true), kpi('Limite somado', brl(lim)), kpi('Acima do limite', acima.length, 'pessoas'), kpi('Bloqueados', M.filter(m => m.gasto.bloqueado).length)));
+    if (EQ.erroGastos) b.append(h('div', { class: 'alert warn', text: 'Gastos indisponíveis agora: ' + EQ.erroGastos }));
+    b.append(tabela([['Pessoa'], ['Limite', 1], ['Usado', 1], ['Situação', 1], ['Status']],
+      M.slice().sort((a, c) => (a.gasto.saldo ?? 1e9) - (c.gasto.saldo ?? 1e9)).map(m => {
+        const g = m.gasto, sit = g.limite === null ? h('span', { class: 'muted', text: 'Sem limite' }) : h('b', { style: 'color:' + (g.saldo < 0 ? 'var(--err)' : 'inherit'), text: (g.saldo < 0 ? 'Passou ' : 'Faltam ') + brl(Math.abs(g.saldo)) });
+        return h('tr', {}, quem(m), h('td', { class: 'r', text: g.limite === null ? '—' : brl(g.limite) }), h('td', { class: 'r', text: brl(g.usado) }), h('td', { class: 'r' }, sit), h('td', {}, seloStatus(g.bloqueado)));
+      }), 'Ninguém com esses filtros.'));
+  } else {
+    const t = M.reduce((a, m) => ({ total: a.total + m.nr.total, pre: a.pre + m.nr.preenchidas }), { total: 0, pre: 0 }), comItens = M.filter(m => m.nr.total);
+    b.append(h('div', { class: 'kpis' }, kpi('Preenchimento', (t.total ? Math.round(t.pre / t.total * 100) : 0) + '%', t.pre + ' de ' + t.total + ' vendas', true),
+      kpi('Faltam preencher', t.total - t.pre, 'vendas'), kpi('Concluíram', comItens.filter(m => m.nr.preenchidas === m.nr.total).length + ' de ' + comItens.length), kpi('Base', EQ.bases.vendas ? EQ.bases.vendas.split(' · ')[0] : '—')));
+    if (!EQ.bases.vendas) b.append(h('div', { class: 'alert warn', text: 'Não há base de Vendas não encontradas ativa no momento.' }));
+    b.append(tabela([['Pessoa'], ['Preenchidas', 1], ['Faltam', 1], ['Status']],
+      M.slice().sort((a, c) => (c.nr.total - c.nr.preenchidas) - (a.nr.total - a.nr.preenchidas)).map(m => h('tr', {}, quem(m), h('td', { class: 'r' }, barra(m.nr.preenchidas, m.nr.total)), h('td', { class: 'r', text: m.nr.total - m.nr.preenchidas }), h('td', {}, status(m.nr.preenchidas, m.nr.total)))), 'Ninguém com esses filtros.'));
+  }
+}
+$('#eqExcel').addEventListener('click', async () => {
+  if (!EQ) return; const btn = $('#eqExcel'); btn.disabled = true; btn.textContent = 'Gerando...';
+  try {
+    await carregarXLSX(); const M = membrosFiltrados(), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Pessoa', 'Superintendente', 'Diretor', 'Corridas', 'Preenchidas', 'Vendas (qtd)', 'Vendas (R$)', 'Não foi venda (qtd)', 'Não foi venda (R$)', 'Aguardando (R$)'],
+      ...M.map(m => [m.nome, m.sup, m.dir, m.cor.total, m.cor.preenchidas, m.cor.vendasQtd, m.cor.vendasValor, m.cor.naoQtd, m.cor.naoValor, m.cor.pendValor])]), 'Descontos Uber');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Pessoa', 'Superintendente', 'Diretor', 'Limite (R$)', 'Usado no mês (R$)', 'Saldo (R$)', 'Status'],
+      ...M.map(m => [m.nome, m.sup, m.dir, m.gasto.limite ?? '', m.gasto.usado, m.gasto.saldo ?? '', m.gasto.bloqueado ? 'Bloqueado' : 'Liberado'])]), 'Gastos e limites');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Pessoa', 'Superintendente', 'Diretor', 'Vendas', 'Preenchidas', 'Faltam'],
+      ...M.map(m => [m.nome, m.sup, m.dir, m.nr.total, m.nr.preenchidas, m.nr.total - m.nr.preenchidas])]), 'Vendas não encontradas');
+    XLSX.writeFile(wb, 'equipe-' + SESSAO.nome.replace(/[^\w]+/g, '-').toLowerCase() + '.xlsx'); toast('Relatório da equipe gerado');
+  } catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'Exportar equipe (Excel)'; }
+});
+
 /* ---------- Usuários ---------- */
 function gerarSenha() {
   const alf = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', a = new Uint32Array(10); crypto.getRandomValues(a);
@@ -1500,13 +1602,29 @@ $('#nuGerar').addEventListener('click', () => { $('#nuSenha').value = gerarSenha
 async function carregarUsuarios() {
   try {
     const BOu = MODO_PAINEL === 'BACKOFFICE', sp = $('#nuPerfil'), antes = sp.value;
-    sp.replaceChildren(...(BOu ? [h('option', { value: 'BACKOFFICE' }, 'BACKOFFICE')] : [h('option', { value: 'USER' }, 'Usuário'), h('option', { value: 'ADM' }, 'ADM')]));
+    sp.replaceChildren(...(BOu ? [h('option', { value: 'BACKOFFICE' }, 'BACKOFFICE')] : [h('option', { value: 'USER' }, 'Usuário'), h('option', { value: 'SUPERINTENDENTE' }, 'Superintendente'), h('option', { value: 'DIRETOR' }, 'Diretor'), h('option', { value: 'ADM' }, 'ADM')]));
     if ([...sp.options].some(o => o.value === antes)) sp.value = antes;
     $('#nuTit').textContent = BOu ? 'Novo acesso BACKOFFICE' : 'Novo acesso';
     const j = await api('usuarios', { tipo: MODO_PAINEL }); const tb = $('#tbUsers'); tb.replaceChildren();
+    $$('#subUsuarios th.hier').forEach(t => t.hidden = BOu);
+    const ordem = { DIRETOR: 0, SUPERINTENDENTE: 1, USER: 2, ADM: 3, BACKOFFICE: 4 };
+    j.usuarios.sort((a, b) => (ordem[a.perfil] ?? 9) - (ordem[b.perfil] ?? 9) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    const hierSel = (u, campo, lista, rot) => {
+      const e = h('select', { class: 'inp', 'aria-label': rot + ' de ' + u.nome, style: 'height:36px;min-width:150px;font-size:.88rem' }, h('option', { value: '' }, '—'), ...lista.map(n => h('option', { value: n, selected: n === u[campo] }, n)));
+      e.addEventListener('change', async () => {
+        e.disabled = true;
+        try { const r = await api('setHierarquia', { nome: u.nome, [campo]: e.value }); u.sup = r.sup; u.dir = r.dir; toast(u.nome + ': ' + rot.toLowerCase() + (e.value ? ' ' + e.value : ' removido')); }
+        catch (err) { toast(err.message, true); e.value = u[campo] || ''; }
+        finally { e.disabled = false; }
+      });
+      return e;
+    };
     j.usuarios.forEach(u => {
       const eu = SESSAO && u.nome.toLowerCase() === SESSAO.nome.toLowerCase();
-      tb.append(h('tr', {}, h('td', {}, h('b', { text: u.nome }), eu && h('span', { class: 'chip', style: 'margin-left:8px', text: 'você' })), h('td', { text: u.perfil === 'ADM' ? 'ADM' : u.perfil === 'BACKOFFICE' ? 'BACKOFFICE' : 'Usuário' }),
+      const cSup = u.perfil === 'USER' ? hierSel(u, 'sup', j.lideres.sups, 'Superintendente') : h('span', { class: 'muted', text: '—' });
+      const cDir = u.perfil === 'USER' || u.perfil === 'SUPERINTENDENTE' ? hierSel(u, 'dir', j.lideres.dirs, 'Diretor') : h('span', { class: 'muted', text: '—' });
+      tb.append(h('tr', {}, h('td', {}, h('b', { text: u.nome }), eu && h('span', { class: 'chip', style: 'margin-left:8px', text: 'você' })), h('td', { text: NOME_PERFIL[u.perfil] || u.perfil }),
+        !BOu && h('td', {}, cSup), !BOu && h('td', {}, cDir),
         h('td', {}, h('span', { class: 'status' + (u.ativo ? '' : ' off'), text: u.ativo ? 'Ativo' : 'Desativado' })), h('td', { class: 'muted', text: u.criado }),
         h('td', {}, h('div', { class: 'acoes' }, h('button', { class: 'btn ghost sm', onclick: () => redefinir(u.nome) }, 'Nova senha'),
           !eu && h('button', { class: 'btn danger sm', onclick: () => alternar(u) }, u.ativo ? 'Desativar' : 'Reativar')))));
