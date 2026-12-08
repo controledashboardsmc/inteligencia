@@ -359,7 +359,7 @@ dialog .acoes{margin-top:18px}
             <h3>Nova campanha</h3>
             <p class="hint">As campanhas ativas aparecem na caixa de seleção "Campanha do lead" para os gerentes. Desativar tira da lista, mas mantém as respostas já dadas.</p>
             <form class="tools" id="formCamp" style="margin:0" autocomplete="off">
-              <input class="inp" id="campNome" maxlength="120" placeholder="Nome da campanha" aria-label="Nome da campanha" style="max-width:420px;height:46px" required>
+              <input class="inp" id="campNome" maxlength="120" placeholder="Nome da campanha (várias: separe com ;)" aria-label="Nome da campanha" style="max-width:420px;height:46px" required>
               <button class="btn brand" type="submit">Cadastrar</button>
             </form>
           </div>
@@ -1451,9 +1451,19 @@ async function carregarCampanhas() {
   $('#tbCamp').replaceChildren(h('tr', {}, h('td', { colspan: '4' }, carregando())));
   try { renderCampanhas((await api('campanhas')).campanhas); } catch (e) { toast(e.message, true); }
 }
+let CAMP_SALVANDO = false;
 $('#formCamp').addEventListener('submit', async ev => {
-  ev.preventDefault(); const nome = $('#campNome').value.trim(); if (!nome) return;
-  try { renderCampanhas((await api('addCampanha', { nome })).campanhas); $('#campNome').value = ''; toast('Campanha cadastrada'); } catch (e) { toast(e.message, true); }
+  ev.preventDefault(); if (CAMP_SALVANDO) return;
+  const nomes = $('#campNome').value.split(/[;\n]+/).map(x => x.trim()).filter(Boolean); if (!nomes.length) return;
+  const btn = $('#formCamp button'), tb = $('#tbCamp');
+  CAMP_SALVANDO = true; btn.disabled = true; btn.textContent = 'Cadastrando...';
+  // aparece na lista na hora, enquanto o servidor grava
+  if (tb.querySelector('td[colspan]')) tb.replaceChildren();
+  const temp = nomes.map(n => h('tr', { style: 'opacity:.55' }, h('td', {}, h('b', { text: n })), h('td', {}, h('span', { class: 'muted', text: 'Salvando…' })), h('td', {}), h('td', {})));
+  temp.forEach(t => tb.append(t)); $('#campNome').value = '';
+  try { const j = await api('addCampanha', { nomes }); renderCampanhas(j.campanhas); toast(j.adicionadas > 1 ? j.adicionadas + ' campanhas cadastradas' : 'Campanha cadastrada'); }
+  catch (e) { temp.forEach(t => t.remove()); $('#campNome').value = nomes.join('; '); toast(e.message, true); }
+  finally { CAMP_SALVANDO = false; btn.disabled = false; btn.textContent = 'Cadastrar'; }
 });
 
 /* ---------- Usuários ---------- */
