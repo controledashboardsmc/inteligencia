@@ -285,6 +285,15 @@ dialog .acoes{margin-top:18px}
     <button class="nav-btn" id="navEquipe" data-view="equipe" hidden>
       <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>Equipe
     </button>
+    <button class="nav-btn" id="navEqHist" data-view="eqhist" hidden>
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>Histórico Uber
+    </button>
+    <button class="nav-btn" id="navEqCor" data-view="eqcor" hidden>
+      <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/><path d="M9 11l1-3h4l1 3"/></svg>Descontos Uber
+    </button>
+    <button class="nav-btn" id="navEqNR" data-view="eqnr" hidden>
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
+    </button>
     <button class="nav-btn" id="navVendas" data-view="vendas" hidden>
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
@@ -357,6 +366,16 @@ dialog .acoes{margin-top:18px}
           <button class="btn ghost sm" id="eqAtual" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
         </div>
         <div id="eqBody"><div class="load"><div class="spin"></div></div></div>
+      </section>
+
+      <!-- ===== LISTAS DA EQUIPE (SUPERINTENDENTE / DIRETOR) ===== -->
+      <section id="vEqLista" hidden>
+        <div class="page-head">
+          <div><h1 id="elTit"></h1><p id="elSub"></p></div>
+          <button class="btn ghost sm" id="elAtual"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
+        </div>
+        <div class="tools" id="elTools"></div>
+        <div id="elBody"><div class="load"><div class="spin"></div></div></div>
       </section>
 
       <!-- ===== VENDAS NÃO RASTREADAS (USUÁRIO) ===== -->
@@ -608,7 +627,7 @@ $('#formLogin').addEventListener('submit', async ev => {
 function sair(expirou) {
   $('#toast').className = 'toast'; TOKEN = ''; store.del('uber-token'); store.del('uber-user'); SESSAO = null; CACHE = {};
   $('#tela').hidden = true; $('#telaLogin').hidden = false;
-  $('#vCorridas').hidden = true; $('#vConfig').hidden = true; $('#vGastos').hidden = true; $('#vHist').hidden = true; $('#vLim').hidden = true; $('#vVendas').hidden = true; $('#vVendasAdm').hidden = true; $('#vEquipe').hidden = true; GASTOS = null; HIST = null;
+  $('#vCorridas').hidden = true; $('#vConfig').hidden = true; $('#vGastos').hidden = true; $('#vHist').hidden = true; $('#vLim').hidden = true; $('#vVendas').hidden = true; $('#vVendasAdm').hidden = true; $('#vEquipe').hidden = true; $('#vEqLista').hidden = true; GASTOS = null; HIST = null;
   if (expirou) $('#lgErr').textContent = 'Sua sessão terminou. Entre de novo.';
 }
 $('#navSair').addEventListener('click', () => sair(false));
@@ -627,7 +646,7 @@ function iniciar(u) {
   $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = NOME_PERFIL[u.perfil] ? NOME_PERFIL[u.perfil].toUpperCase() : 'USUÁRIO';
   $('#avatar').textContent = (u.nome.trim()[0] || '?').toUpperCase();
   const adm = u.perfil === 'ADM', lider = u.perfil === 'SUPERINTENDENTE' || u.perfil === 'DIRETOR';
-  $('#navEquipe').hidden = !lider;
+  $('#navEquipe').hidden = $('#navEqHist').hidden = $('#navEqCor').hidden = $('#navEqNR').hidden = !lider;
   $('#navVendas').hidden = u.perfil !== 'USER'; $('#navVendasAdm').hidden = !adm;
   $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm || lider; $('#navGastos').hidden = adm || lider || u.perfil === 'BACKOFFICE';
   const bo = u.perfil === 'BACKOFFICE';
@@ -638,9 +657,10 @@ function iniciar(u) {
   mostrar(adm ? 'config' : lider ? 'equipe' : 'corridas');
 }
 function mostrar(v) {
-  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas'; $('#vEquipe').hidden = v !== 'equipe';
+  $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas'; $('#vEquipe').hidden = v !== 'equipe'; $('#vEqLista').hidden = !['eqhist', 'eqcor', 'eqnr'].includes(v);
   $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
   if (v === 'equipe') { carregarEquipe(); return; }
+  if (v === 'eqhist' || v === 'eqcor' || v === 'eqnr') { carregarEqLista(v); return; }
   if (v === 'vendas') { carregarVendasNR(); return; }
   if (v === 'admvendas') { subNR('painel'); return; }
   if (v === 'corridas') carregarCorridas(); else if (v === 'gastos') carregarGastos(); else if (v === 'hist') carregarHist(); else if (v === 'lim') carregarLim(); else if (v === 'importar') subir('importar');
@@ -1577,6 +1597,71 @@ function renderEquipe() {
       M.slice().sort((a, c) => (c.nr.total - c.nr.preenchidas) - (a.nr.total - a.nr.preenchidas)).map(m => h('tr', {}, quem(m), h('td', { class: 'r' }, barra(m.nr.preenchidas, m.nr.total)), h('td', { class: 'r', text: m.nr.total - m.nr.preenchidas }), h('td', {}, status(m.nr.preenchidas, m.nr.total)))), 'Ninguém com esses filtros.'));
   }
 }
+/* ============================================================
+   LISTAS DA EQUIPE — somente leitura, sem exportação
+   ============================================================ */
+const EL_CFG = {
+  eqhist: { lista: 'historico', tit: 'Histórico Uber', sub: 'Todas as corridas de Uber de quem responde a você.' },
+  eqcor: { lista: 'corridas', tit: 'Descontos Uber', sub: 'Corridas da base atual que a sua equipe precisa preencher.' },
+  eqnr: { lista: 'vendas', tit: 'Vendas não encontradas', sub: 'Vendas da base atual que a sua equipe precisa preencher.' }
+};
+let EL = null, EL_V = '', ELF = { pessoa: '', status: '', mes: '', q: '' };
+async function carregarEqLista(v, forcar) {
+  const cfg = EL_CFG[v]; if (EL_V !== v) ELF = { pessoa: '', status: '', mes: '', q: '' };
+  EL_V = v; $('#elTit').textContent = cfg.tit; $('#elSub').textContent = cfg.sub + ' Somente visualização.';
+  $('#elTools').replaceChildren(); $('#elBody').replaceChildren(carregando());
+  try { EL = await apiCache('equipeLista', forcar === true, { lista: cfg.lista }); if (EL_V === v) renderEqLista(); }
+  catch (e) { $('#elBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
+}
+$('#elAtual').addEventListener('click', () => EL_V && carregarEqLista(EL_V, true));
+function renderEqLista() {
+  const b = $('#elBody'), L = EL, hist = L.lista === 'historico';
+  const n = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const pessoaDe = r => hist ? r.nome : r.pessoa;
+  const sel = (rot, ops, k) => { const e = h('select', { class: 'inp', 'aria-label': rot, style: 'max-width:240px;height:40px' }, h('option', { value: '' }, rot + ': todos'), ...ops.map(([v, t]) => h('option', { value: v, selected: v === ELF[k] }, t))); e.addEventListener('change', () => { ELF[k] = e.value; renderEqLista(); }); return e; };
+  const busca = h('input', { class: 'inp', type: 'search', value: ELF.q, placeholder: hist ? 'Buscar endereço ou ID' : 'Buscar cliente, processo ou ID', 'aria-label': 'Buscar', style: 'max-width:260px;height:40px' });
+  busca.addEventListener('input', () => { ELF.q = busca.value; clearTimeout(renderEqLista.t); renderEqLista.t = setTimeout(() => { renderEqLista(); const x = $('#elTools input[type=search]'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }, 250); });
+  const tools = [sel('Pessoa', L.pessoas.map(p => [p, p]), 'pessoa')];
+  if (hist) { const meses = [...new Set(L.rows.map(r => r.mes).filter(Boolean))].sort().reverse(); tools.push(sel('Mês', meses.map(m => [m, nomeMes(m)]), 'mes')); }
+  else tools.push(sel('Status', L.lista === 'corridas' ? [['Pendente', 'Pendente'], ['Foi venda', 'Foi venda'], ['Não foi venda', 'Não foi venda']] : [['Pendente', 'Pendente'], ['Preenchida', 'Preenchida']], 'status'));
+  tools.push(busca); $('#elTools').replaceChildren(...tools);
+  const q = n(ELF.q);
+  const lista = L.rows.filter(r => (!ELF.pessoa || pessoaDe(r) === ELF.pessoa) && (!ELF.mes || r.mes === ELF.mes) && (!ELF.status || r.status === ELF.status)
+    && (!q || n(hist ? r.c.join(' ') : [r.cliente, r.processo, r.id, r.partida, r.destino, r.empreend].join(' ')).includes(q)));
+  b.replaceChildren();
+  if (!L.pessoas.length) { b.append(vazio('Ninguém na sua equipe ainda', 'Peça ao ADM para ligar os usuários a você.', false)); return; }
+  if (!hist && !L.base) { b.append(vazio('Nenhuma base ativa', 'O Marketing ainda não importou esta base.', false)); return; }
+  const kpi = (l, v, s, d) => h('div', { class: 'kpi' + (d ? ' dest' : '') }, h('div', { class: 'l', text: l }), h('div', { class: 'n', text: v }), s && h('div', { class: 's', text: s }));
+  const chipSt = st => h('span', { class: 'chip ' + (st === 'Pendente' ? 'bad' : st === 'Não foi venda' ? '' : 'ok'), text: st });
+  const MAX = 1000, mostra = lista.slice(0, MAX);
+  let cab, linhas;
+  if (hist) {
+    const tot = lista.reduce((a, r) => a + r.valor, 0);
+    b.append(h('div', { class: 'kpis k3' }, kpi('Valor total', brl(tot), ELF.mes ? nomeMes(ELF.mes) : 'todos os meses', true), kpi('Viagens', lista.length), kpi('Pessoas', new Set(lista.map(r => n(r.nome))).size)));
+    const vi = L.mapa.valor, cols = L.cab.map((c, i) => i).filter(i => L.cab[i]);
+    cab = cols.map(i => h('th', { class: i === vi ? 'r' : '', text: L.cab[i] }));
+    linhas = mostra.map(r => h('tr', {}, cols.map(i => h('td', { class: i === vi ? 'r' : '', text: i === vi ? brl(r.valor) : r.c[i] }))));
+  } else if (L.lista === 'corridas') {
+    const pend = lista.filter(r => r.status === 'Pendente');
+    b.append(h('div', { class: 'kpis' }, kpi('Corridas', lista.length, null, true), kpi('Pendentes', pend.length, brl(pend.reduce((a, r) => a + r.valor, 0))),
+      kpi('Foi venda', lista.filter(r => r.status === 'Foi venda').length), kpi('Não foi venda', lista.filter(r => r.status === 'Não foi venda').length)));
+    cab = ['Pessoa', 'Data', 'ID', 'Partida', 'Destino', 'Valor', 'Status', 'Cliente', 'Processo'].map(t => h('th', { class: t === 'Valor' ? 'r' : '', text: t }));
+    linhas = mostra.map(r => h('tr', {}, h('td', {}, h('b', { text: r.pessoa })), h('td', { text: r.data }), h('td', { class: 'muted', text: r.id }), h('td', { text: r.partida }), h('td', { text: r.destino }),
+      h('td', { class: 'r', text: brl(r.valor) }), h('td', {}, chipSt(r.status)), h('td', { text: r.cliente || '—' }), h('td', { text: r.processo || '—' })));
+  } else {
+    const pend = lista.filter(r => r.status === 'Pendente');
+    b.append(h('div', { class: 'kpis k3' }, kpi('Vendas', lista.length, null, true), kpi('Pendentes', pend.length), kpi('Preenchidas', lista.length - pend.length)));
+    cab = ['Gerente', 'Cliente', 'Processo', 'Data contrato', 'Empreend.', 'Tipo venda', 'Vendedor(a)', 'Status', 'Telefone do lead', 'Campanha'].map(t => h('th', { text: t }));
+    linhas = mostra.map(r => h('tr', {}, h('td', {}, h('b', { text: r.pessoa })), h('td', { text: r.cliente }),
+      h('td', {}, r.link ? h('a', { class: 'anapro', href: r.link, target: '_blank', rel: 'noopener noreferrer', title: 'Abrir processo no Anapro' }, h('img', { src: ANAPRO_ICO, alt: 'Anapro' })) : (ehLink(r.processo) ? '—' : r.processo || '—')),
+      h('td', { text: r.data }), h('td', { text: r.empreend }), h('td', { text: r.tipovenda }), h('td', { text: r.vendedor }), h('td', {}, chipSt(r.status)), h('td', { text: r.salesforce || '—' }), h('td', { text: r.campanha || '—' })));
+  }
+  if (!lista.length) { b.append(vazio('Nada encontrado', 'Ajuste os filtros acima.', false)); return; }
+  b.append(h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, cab)), h('tbody', {}, linhas))));
+  if (lista.length > MAX) b.append(h('p', { class: 'nota', text: 'Mostrando ' + MAX + ' de ' + lista.length + '. Use os filtros para ver as demais.' }));
+  if (!hist) b.append(h('p', { class: 'nota', text: 'Base ativa: ' + L.base + '.' }));
+}
+
 /* ---------- Usuários ---------- */
 function gerarSenha() {
   const alf = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', a = new Uint32Array(10); crypto.getRandomValues(a);
