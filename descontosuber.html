@@ -339,7 +339,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== VENDAS NÃO RASTREADAS (USUÁRIO) ===== -->
       <section id="vVendas" hidden>
         <div class="page-head">
-          <div><h1>Vendas não encontradas</h1><p>Vendas não encontradas da sua equipe. Preencha o número Salesforce, a campanha e o formulário do lead em cada uma.</p></div>
+          <div><h1>Vendas não encontradas</h1><p>Vendas não encontradas da sua equipe. Preencha o telefone do lead e a campanha do lead em cada uma.</p></div>
           <button class="btn brand" id="btnNRSalvarTodas" disabled>Salvar tudo</button>
         </div>
         <div id="nrBody"><div class="load"><div class="spin"></div></div></div>
@@ -349,7 +349,23 @@ dialog .acoes{margin-top:18px}
       <section id="vVendasAdm" hidden>
         <div class="page-head">
           <div><h1>Vendas não encontradas</h1><p>Quem já preencheu e quem ainda falta.</p></div>
+          <div class="pills" role="tablist" aria-label="Seções de vendas">
+            <button class="pill" role="tab" data-nrsub="painel" aria-selected="true">Painel</button>
+            <button class="pill" role="tab" data-nrsub="camp" aria-selected="false">Campanhas</button>
+          </div>
         </div>
+        <div id="nrSubCamp" hidden>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Nova campanha</h3>
+            <p class="hint">As campanhas ativas aparecem na caixa de seleção "Campanha do lead" para os gerentes. Desativar tira da lista, mas mantém as respostas já dadas.</p>
+            <form class="tools" id="formCamp" style="margin:0" autocomplete="off">
+              <input class="inp" id="campNome" maxlength="120" placeholder="Nome da campanha" aria-label="Nome da campanha" style="max-width:420px;height:46px" required>
+              <button class="btn brand" type="submit">Cadastrar</button>
+            </form>
+          </div>
+          <div class="tbl-wrap"><table><thead><tr><th>Campanha</th><th>Status</th><th>Cadastrada em</th><th></th></tr></thead><tbody id="tbCamp"></tbody></table></div>
+        </div>
+        <div id="nrSubPainel">
         <div class="tools">
           <select class="inp" id="nrSelFec" aria-label="Base"></select>
           <button class="btn brand sm" id="nrExcel">Exportar relatório (Excel)</button>
@@ -358,6 +374,7 @@ dialog .acoes{margin-top:18px}
           <button class="btn ghost sm" id="nrAtual" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
         </div>
         <div id="nrAdmBody"><div class="load"><div class="spin"></div></div></div>
+        </div>
       </section>
 
       <!-- ===== HISTÓRICO (ADM) ===== -->
@@ -600,7 +617,7 @@ function mostrar(v) {
   $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas';
   $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
   if (v === 'vendas') { carregarVendasNR(); return; }
-  if (v === 'admvendas') { carregarPainelNR(); return; }
+  if (v === 'admvendas') { subNR('painel'); return; }
   if (v === 'corridas') carregarCorridas(); else if (v === 'gastos') carregarGastos(); else if (v === 'hist') carregarHist(); else if (v === 'lim') carregarLim(); else if (v === 'importar') subir('importar');
   else {
     const bo = v === 'admbo', mudou = MODO_PAINEL !== (bo ? 'BACKOFFICE' : 'VENDAS');
@@ -1223,7 +1240,7 @@ function renderImportNR() {
   b.append(h('div', { class: 'kpis k3' },
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Vendas' }), h('div', { class: 'n', text: I.linhas.length })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Gerentes' }), h('div', { class: 'n', text: gers })),
-    h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Campos a preencher' }), h('div', { class: 's', style: 'margin-top:8px', text: 'Nº Salesforce, campanha do lead e formulário do lead' }))));
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Campos a preencher' }), h('div', { class: 's', style: 'margin-top:8px', text: 'Telefone do lead e campanha do lead' }))));
   let ignorar = null;
   if (I.problemas.length) {
     ignorar = h('input', { type: 'checkbox' });
@@ -1255,7 +1272,7 @@ async function publicarNR() {
 /* ============================================================
    VENDAS NÃO RASTREADAS: tela do usuário (gerente)
    ============================================================ */
-let NR = [];
+let NR = [], NR_CAMP = [];
 async function carregarVendasNR() {
   const b = $('#nrBody'); b.replaceChildren(carregando()); $('#btnNRSalvarTodas').hidden = true;
   try { renderVendasNR(await api('vendasNR')); } catch (e) { b.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
@@ -1269,7 +1286,9 @@ function renderVendasNR(res) {
   const pct = Math.round(res.preenchidas / res.total * 100);
   b.append(h('div', { class: 'progress' }, h('b', { text: res.preenchidas + ' de ' + res.total }), h('span', { text: 'vendas preenchidas' }), h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }))));
   const lista = h('div', { class: 'rides' }); b.append(lista);
-  NR = res.rows.map(d => ({ d, orig: { sf: d.salesforce, camp: d.campanha, form: d.formulario }, ui: { sf: d.salesforce, camp: d.campanha, form: d.formulario } }));
+  NR_CAMP = res.campanhas || [];
+  if (!NR_CAMP.length) b.append(h('div', { class: 'alert warn', text: 'A lista de campanhas ainda não foi cadastrada pelo Marketing. Você poderá salvar quando ela estiver disponível.' }));
+  NR = res.rows.map(d => ({ d, orig: { sf: d.salesforce, camp: d.campanha }, ui: { sf: d.salesforce, camp: d.campanha } }));
   NR.forEach(R => { R.el = montarVendaNR(R); lista.append(R.el); atualizarVendaNR(R); });
   $('#btnNRSalvarTodas').hidden = false; atualizarBulkNR();
 }
@@ -1282,18 +1301,21 @@ function montarVendaNR(R) {
       d.link && h('a', { class: 'anapro', href: d.link, target: '_blank', rel: 'noopener noreferrer', title: 'Abrir processo no Anapro', 'aria-label': 'Abrir processo no Anapro' }, h('img', { src: ANAPRO_ICO, alt: 'Anapro' }))),
     h('div', { class: 'route' }, linha('Empreend.', d.empreend), linha('Cat. uso', d.catuso), linha('Vendedor', d.vendedor), linha('Telefone', d.telefone), linha('OBS', d.obs)));
   const inp = (cls, ph, max) => h('input', { class: 'inp ' + cls, maxlength: max, autocomplete: 'off', placeholder: ph });
-  const sf = inp('sf', 'Nº Salesforce', '60'), camp = inp('camp', 'Campanha do lead', '150'), form = inp('form', 'Formulário do lead', '150');
+  const sf = inp('sf', '(11) 99999-9999', '40'); sf.type = 'tel'; sf.inputMode = 'tel';
+  const ops = NR_CAMP.slice(); if (R.ui.camp && !ops.includes(R.ui.camp)) ops.unshift(R.ui.camp);
+  const camp = h('select', { class: 'inp camp' }, h('option', { value: '' }, 'Selecione a campanha'), ...ops.map(o => h('option', { value: o, selected: o === R.ui.camp }, o)));
   const sv = h('button', { class: 'btn brand sv', type: 'button', text: 'Salvar' });
-  sf.value = R.ui.sf; camp.value = R.ui.camp; form.value = R.ui.form;
-  [[sf, 'sf'], [camp, 'camp'], [form, 'form']].forEach(([e, k]) => e.addEventListener('input', () => { R.ui[k] = e.value; atualizarVendaNR(R); atualizarBulkNR(); }));
+  sf.value = R.ui.sf;
+  sf.addEventListener('input', () => { R.ui.sf = sf.value; atualizarVendaNR(R); atualizarBulkNR(); });
+  camp.addEventListener('change', () => { R.ui.camp = camp.value; atualizarVendaNR(R); atualizarBulkNR(); });
   sv.addEventListener('click', () => salvarVendasNR([R]));
   const campo = (rot, e) => h('div', { class: 'field' }, h('label', {}, rot, h('span', { class: 'req', text: '*' })), e);
-  return h('article', { class: 'ride' }, info, h('div', { class: 'ride-form', style: 'grid-template-columns:repeat(3,minmax(0,1fr)) auto' },
-    campo('Nº Salesforce', sf), campo('Campanha do lead', camp), campo('Formulário do lead', form), sv, h('div', { class: 'ride-hint' })));
+  return h('article', { class: 'ride' }, info, h('div', { class: 'ride-form', style: 'grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto' },
+    campo('Telefone do lead', sf), campo('Campanha do lead', camp), sv, h('div', { class: 'ride-hint' })));
 }
-const nrFaltas = R => [['sf', 'número Salesforce'], ['camp', 'campanha do lead'], ['form', 'formulário do lead']].filter(([k]) => !R.ui[k].trim()).map(x => x[1]);
-const nrSalva = R => !!(R.orig.sf && R.orig.camp && R.orig.form);
-const nrSuja = R => ['sf', 'camp', 'form'].some(k => R.ui[k].trim() !== R.orig[k]);
+const nrFaltas = R => [(R.ui.sf.match(/\d/g) || []).length < 8 && 'telefone do lead com DDD', !R.ui.camp && 'campanha do lead'].filter(Boolean);
+const nrSalva = R => !!(R.orig.sf && R.orig.camp);
+const nrSuja = R => ['sf', 'camp'].some(k => R.ui[k].trim() !== R.orig[k]);
 function atualizarVendaNR(R) {
   const f = nrFaltas(R), s = nrSuja(R), el = R.el;
   el.classList.toggle('dirty', s); el.classList.toggle('saved', nrSalva(R) && !s);
@@ -1313,7 +1335,7 @@ async function salvarVendasNR(lote) {
   }
   $$('#vVendas .sv, #btnNRSalvarTodas').forEach(b => b.disabled = true);
   try {
-    const res = await api('salvarNR', { itens: lote.map(R => ({ chave: R.d.chave, salesforce: R.ui.sf.trim(), campanha: R.ui.camp.trim(), formulario: R.ui.form.trim() })) });
+    const res = await api('salvarNR', { itens: lote.map(R => ({ chave: R.d.chave, salesforce: R.ui.sf.trim(), campanha: R.ui.camp })) });
     renderVendasNR(res); toast(res.concluido ? 'Tudo preenchido. Obrigado!' : (lote.length > 1 ? lote.length + ' vendas salvas' : 'Venda salva'));
   } catch (e) { toast(e.message, true); NR.forEach(atualizarVendaNR); atualizarBulkNR(); }
 }
@@ -1360,6 +1382,16 @@ function renderPainelNR() {
   b.append(h('div', { class: 'tools' }, pills, busca), h('div', { class: 'tbl-wrap' }, h('table', {},
     h('thead', {}, h('tr', {}, h('th', { text: 'Gerente' }), h('th', { text: 'Superintendente' }), h('th', { text: 'Diretor' }), h('th', { class: 'r', text: 'Preenchidas' }), h('th', { class: 'r', text: 'Faltam' }), h('th', { text: 'Status' }))),
     h('tbody', {}, rows))));
+  const PC = PNR.porCampanha || [], totC = PC.reduce((a, x) => a + x.qtd, 0), maxC = Math.max(1, ...PC.map(x => x.qtd));
+  b.append(h('h3', { style: 'margin:28px 0 4px', text: 'Vendas por campanha' }),
+    h('p', { class: 'nota', style: 'margin:0 0 12px', text: 'Campanha do lead informada pelos gerentes nas vendas já preenchidas.' }),
+    h('div', { class: 'tbl-wrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { text: 'Campanha' }), h('th', { class: 'r', text: 'Vendas' }), h('th', { class: 'r', text: '% das preenchidas' }))),
+      h('tbody', {}, PC.length ? [...PC.map(x => h('tr', {}, h('td', {}, h('b', { text: x.campanha })),
+          h('td', { class: 'r' }, h('div', { class: 'mini' }, h('div', { class: 'b' }, h('i', { style: 'width:' + Math.round(x.qtd / maxC * 100) + '%' })), h('b', { text: x.qtd }))),
+          h('td', { class: 'r muted', text: Math.round(x.qtd / totC * 100) + '%' }))),
+        h('tr', { class: 'tot' }, h('td', { text: 'Total' }), h('td', { class: 'r', text: totC }), h('td', { class: 'r', text: '100%' }))]
+        : h('tr', {}, h('td', { colspan: '3', class: 'muted', text: 'Nenhuma venda preenchida ainda.' }))))));
 }
 $('#nrExcel').addEventListener('click', async () => {
   const btn = $('#nrExcel'); btn.disabled = true; btn.textContent = 'Gerando...';
@@ -1370,9 +1402,10 @@ $('#nrExcel').addEventListener('click', async () => {
       ['Vendas importadas', k.total], ['Preenchidas', k.preenchidas], ['Faltam preencher', k.faltam], ['Gerentes', k.gerentes], ['Gerentes que concluíram', k.gerentesOk]]), 'Resumo');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Gerente', 'Superintendente', 'Diretor', 'Total', 'Preenchidas', 'Faltam', 'Status', 'Tem login'],
       ...P.gerentes.map(g => [g.gerente, g.superintendente, g.diretor, g.total, g.preenchidas, g.faltam, g.faltam === 0 ? 'Concluído' : 'Pendente', g.temLogin ? 'Sim' : 'Não'])]), 'Por gerente');
-    const done = r => r.salesforce && r.campanha && r.formulario;
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['OBS', 'Clientes', 'Telefone', 'Processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Nº Salesforce', 'Campanha do lead', 'Formulário do lead', 'Status', 'Preenchido em', 'Link do processo'],
-      ...P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, r.formulario, done(r) ? 'Preenchida' : 'Pendente', r.preenchidoEm, r.link])]), 'Vendas');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Campanha do lead', 'Vendas'], ...(P.porCampanha || []).map(x => [x.campanha, x.qtd])]), 'Por campanha');
+    const done = r => r.salesforce && r.campanha;
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['OBS', 'Clientes', 'Telefone', 'Processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Telefone do lead', 'Campanha do lead', 'Status', 'Preenchido em', 'Link do processo'],
+      ...P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, done(r) ? 'Preenchida' : 'Pendente', r.preenchidoEm, r.link])]), 'Vendas');
     XLSX.writeFile(wb, 'vendas-nao-encontradas-' + P.fechamento + '.xlsx');
     toast('Relatório da base ' + P.fechamento + ' gerado');
   } catch (e) { toast(e.message, true); }
@@ -1382,8 +1415,8 @@ $('#nrCsv').addEventListener('click', async () => {
   try {
     const P = await api('painelNR', { fechamento: PNR.fechamento });
     const cel = v => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
-    const cab = ['OBS', 'Clientes', 'Telefone', 'Processo', 'Link do processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Nº Salesforce', 'Campanha do lead', 'Formulário do lead', 'Status', 'Preenchido em'];
-    const linhas = P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.link, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, r.formulario, (r.salesforce && r.campanha && r.formulario) ? 'Preenchida' : 'Pendente', r.preenchidoEm].map(cel).join(';'));
+    const cab = ['OBS', 'Clientes', 'Telefone', 'Processo', 'Link do processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Telefone do lead', 'Campanha do lead', 'Status', 'Preenchido em'];
+    const linhas = P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.link, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, (r.salesforce && r.campanha) ? 'Preenchida' : 'Pendente', r.preenchidoEm].map(cel).join(';'));
     const blob = new Blob(['\ufeff' + [cab.map(cel).join(';'), ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = h('a', { href: URL.createObjectURL(blob), download: 'vendas-nao-encontradas-' + P.fechamento + '.csv' }); document.body.append(a); a.click(); a.remove();
     toast(P.rows.length + ' vendas exportadas');
@@ -1396,6 +1429,31 @@ $('#nrExcluir').addEventListener('click', async () => {
   if (!ok) return;
   if (inp.value.trim().toUpperCase() !== f.id) { toast('Confirmação não confere. Nada foi excluído.', true); return; }
   try { const j = await api('excluirBase', { fechamento: f.id }); toast('Base ' + f.id + ' excluída (' + j.removidas + ' vendas)'); carregarPainelNR(); } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- Campanhas (ADM) ---------- */
+function subNR(s) {
+  $$('.pill[data-nrsub]').forEach(p => p.setAttribute('aria-selected', String(p.dataset.nrsub === s)));
+  $('#nrSubPainel').hidden = s !== 'painel'; $('#nrSubCamp').hidden = s !== 'camp';
+  if (s === 'camp') carregarCampanhas(); else carregarPainelNR(PNR && PNR.fechamento);
+}
+$$('.pill[data-nrsub]').forEach(p => p.addEventListener('click', () => subNR(p.dataset.nrsub)));
+function renderCampanhas(lista) {
+  const tb = $('#tbCamp'); tb.replaceChildren();
+  if (!lista.length) { tb.append(h('tr', {}, h('td', { colspan: '4', class: 'muted', text: 'Nenhuma campanha cadastrada ainda.' }))); return; }
+  lista.forEach(c => {
+    const btn = h('button', { class: 'btn sm ' + (c.ativa ? 'danger' : 'ghost'), text: c.ativa ? 'Desativar' : 'Reativar' });
+    btn.addEventListener('click', async () => { btn.disabled = true; try { renderCampanhas((await api('ativarCampanha', { nome: c.nome, ativa: !c.ativa })).campanhas); toast(c.ativa ? 'Campanha desativada' : 'Campanha reativada'); } catch (e) { toast(e.message, true); btn.disabled = false; } });
+    tb.append(h('tr', {}, h('td', {}, h('b', { text: c.nome })), h('td', {}, h('span', { class: 'status' + (c.ativa ? '' : ' off'), text: c.ativa ? 'Ativa' : 'Desativada' })), h('td', { class: 'muted', text: c.criada }), h('td', {}, h('div', { class: 'acoes' }, btn))));
+  });
+}
+async function carregarCampanhas() {
+  $('#tbCamp').replaceChildren(h('tr', {}, h('td', { colspan: '4' }, carregando())));
+  try { renderCampanhas((await api('campanhas')).campanhas); } catch (e) { toast(e.message, true); }
+}
+$('#formCamp').addEventListener('submit', async ev => {
+  ev.preventDefault(); const nome = $('#campNome').value.trim(); if (!nome) return;
+  try { renderCampanhas((await api('addCampanha', { nome })).campanhas); $('#campNome').value = ''; toast('Campanha cadastrada'); } catch (e) { toast(e.message, true); }
 });
 
 /* ---------- Usuários ---------- */
