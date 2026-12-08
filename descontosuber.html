@@ -1404,9 +1404,9 @@ async function carregarPainelNR(fid) {
     renderPainelNR();
   } catch (e) { $('#nrAdmBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
-$('#nrSelFec').addEventListener('change', e => { NR_SUP = ''; NR_DIR = ''; carregarPainelNR(e.target.value); });
+$('#nrSelFec').addEventListener('change', e => { NR_SUP = ''; NR_DIR = ''; NR_OBS = ''; carregarPainelNR(e.target.value); });
 $('#nrAtual').addEventListener('click', async () => { await carregarPainelNR(PNR && PNR.fechamento); toast('Dados atualizados'); });
-let NR_SUP = '', NR_DIR = '';
+let NR_SUP = '', NR_DIR = '', NR_OBS = '';
 function renderPainelNR() {
   const b = $('#nrAdmBody'); b.replaceChildren();
   if (PNR.vazio) { b.append(vazio('Nenhuma base de vendas importada', 'Use a aba "Importar" e escolha "Usuários: vendas não encontradas".', false)); return; }
@@ -1417,7 +1417,11 @@ function renderPainelNR() {
   const dirs = [...new Set(todos.map(r => r.diretor).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'pt-BR'));
   const sups = [...new Set(todos.filter(r => !NR_DIR || r.diretor === NR_DIR).map(r => r.superintendente).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'pt-BR'));
   if (NR_SUP && !sups.includes(NR_SUP)) NR_SUP = '';
-  const rowsF = todos.filter(r => (!NR_DIR || r.diretor === NR_DIR) && (!NR_SUP || r.superintendente === NR_SUP));
+  const obsTxt = r => String(r.obs || '').trim();
+  const obsOps = [...new Set(todos.map(obsTxt).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'pt-BR'));
+  if (NR_OBS && NR_OBS !== '__vazio' && !obsOps.includes(NR_OBS)) NR_OBS = '';
+  const rowsF = todos.filter(r => (!NR_DIR || r.diretor === NR_DIR) && (!NR_SUP || r.superintendente === NR_SUP)
+    && (!NR_OBS || (NR_OBS === '__vazio' ? !obsTxt(r) : obsTxt(r) === NR_OBS)));
   // agrega por gerente no navegador, a partir das vendas filtradas
   const login = {}; PNR.gerentes.forEach(g => { login[norm(g.gerente)] = g.temLogin; });
   const ag = {};
@@ -1428,20 +1432,20 @@ function renderPainelNR() {
   const G = Object.values(ag).map(o => ({ gerente: o.gerente, total: o.total, preenchidas: o.preenchidas, faltam: o.total - o.preenchidas, temLogin: o.temLogin, superintendente: [...o.sup].join(', '), diretor: [...o.dir].join(', ') }))
     .sort((a, c) => c.faltam - a.faltam || a.gerente.localeCompare(c.gerente, 'pt-BR'));
   const tot = rowsF.length, pre = rowsF.filter(feita).length, pct = tot ? Math.round(pre / tot * 100) : 0, ok = G.filter(g => g.faltam === 0).length;
-  const filtrado = NR_SUP || NR_DIR;
+  const filtrado = NR_SUP || NR_DIR || NR_OBS;
   b.append(h('div', { class: 'kpis' },
     h('div', { class: 'kpi dest' }, h('div', { class: 'l', text: 'Preenchimento' }), h('div', { class: 'n', text: pct + '%' }), h('div', { class: 's', text: pre + ' de ' + tot + ' vendas' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Faltam preencher' }), h('div', { class: 'n', text: tot - pre }), h('div', { class: 's', text: 'vendas' })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Gerentes que concluíram' }), h('div', { class: 'n', text: ok + ' de ' + G.length })),
     h('div', { class: 'kpi' }, h('div', { class: 'l', text: 'Base' }), h('div', { class: 'n', text: PNR.fechamento }), h('div', { class: 's', text: filtrado ? tot + ' de ' + todos.length + ' vendas (filtro)' : todos.length + ' vendas importadas' }))));
-  const sel = (rot, ops, val, set) => { const e = h('select', { class: 'inp', 'aria-label': rot, style: 'max-width:240px;height:40px' }, h('option', { value: '' }, rot + ': todos'), ...ops.map(o => h('option', { value: o, selected: o === val }, o))); e.addEventListener('change', () => { set(e.value); renderPainelNR(); }); return e; };
+  const sel = (rot, ops, val, set, extra) => { const e = h('select', { class: 'inp', 'aria-label': rot, style: 'max-width:240px;height:40px' }, h('option', { value: '' }, rot + ': todos'), ...ops.map(o => h('option', { value: o, selected: o === val, title: o }, o.length > 48 ? o.slice(0, 46) + '…' : o)), ...(extra || [])); e.addEventListener('change', () => { set(e.value); renderPainelNR(); }); return e; };
   const falta = G.filter(g => g.faltam > 0);
   const lista = G.filter(g => (NR_FIL === 'todos' || (NR_FIL === 'falta' && g.faltam > 0) || (NR_FIL === 'ok' && g.faltam === 0)) && (!NR_BUSCA || norm(g.gerente).includes(norm(NR_BUSCA))));
   const pills = h('div', { class: 'pills' }, [['todos', 'Todos (' + G.length + ')'], ['falta', 'Falta preencher (' + falta.length + ')'], ['ok', 'Já preencheram (' + (G.length - falta.length) + ')']]
     .map(([v, t]) => h('button', { class: 'pill', 'aria-pressed': String(v === NR_FIL), onclick: () => { NR_FIL = v; renderPainelNR(); } }, t)));
   const busca = h('input', { class: 'inp', type: 'search', placeholder: 'Buscar gerente', value: NR_BUSCA, 'aria-label': 'Buscar gerente', style: 'max-width:220px;height:40px' });
   busca.addEventListener('input', () => { NR_BUSCA = busca.value; clearTimeout(renderPainelNR.t); renderPainelNR.t = setTimeout(() => { renderPainelNR(); const n = $('#nrAdmBody input[type=search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
-  const limpar = filtrado && h('button', { class: 'btn ghost sm', onclick: () => { NR_SUP = ''; NR_DIR = ''; renderPainelNR(); } }, 'Limpar filtros');
+  const limpar = filtrado && h('button', { class: 'btn ghost sm', onclick: () => { NR_SUP = ''; NR_DIR = ''; NR_OBS = ''; renderPainelNR(); } }, 'Limpar filtros');
   const rows = lista.map(g => {
     const p = Math.round(g.preenchidas / g.total * 100), cor = g.faltam === 0 ? 'var(--ok)' : p > 0 ? 'var(--warn)' : 'var(--err)';
     return h('tr', {}, h('td', {}, h('b', { text: g.gerente }), !g.temLogin && h('span', { class: 'chip warn', style: 'margin-left:8px', text: 'sem login' })),
@@ -1450,7 +1454,8 @@ function renderPainelNR() {
       h('td', { class: 'r', text: g.faltam }), h('td', {}, h('span', { class: 'chip ' + (g.faltam === 0 ? 'ok' : 'bad'), text: g.faltam === 0 ? 'Concluído' : 'Pendente' })));
   });
   if (!rows.length) rows.push(h('tr', {}, h('td', { colspan: '6', class: 'muted', text: 'Nenhum gerente com esses filtros.' })));
-  b.append(h('div', { class: 'tools' }, sel('Diretor', dirs, NR_DIR, v => { NR_DIR = v; }), sel('Superintendente', sups, NR_SUP, v => { NR_SUP = v; }), busca, limpar),
+  b.append(h('div', { class: 'tools' }, sel('Diretor', dirs, NR_DIR, v => { NR_DIR = v; }), sel('Superintendente', sups, NR_SUP, v => { NR_SUP = v; }),
+      sel('OBS', obsOps, NR_OBS, v => { NR_OBS = v; }, [h('option', { value: '__vazio', selected: NR_OBS === '__vazio' }, 'Sem OBS')]), busca, limpar),
     h('div', { class: 'tools' }, pills),
     h('div', { class: 'tbl-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, h('th', { text: 'Gerente' }), h('th', { text: 'Superintendente' }), h('th', { text: 'Diretor' }), h('th', { class: 'r', text: 'Preenchidas' }), h('th', { class: 'r', text: 'Faltam' }), h('th', { text: 'Status' }))),
