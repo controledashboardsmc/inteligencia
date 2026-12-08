@@ -89,6 +89,8 @@ button{cursor:pointer}
 .nav-btn[aria-current="page"]{color:var(--side-ativo);background:rgba(255,255,255,.1)}
 .nav-btn[aria-current="page"]::before{content:"";position:absolute;left:-10px;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--brand)}
 .side-sp{flex:1}
+.nav-btn .badge{position:absolute;top:4px;right:10px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand);color:#fff;font-size:.68rem;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--side-bg);animation:pulsa 2s ease-in-out infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .app{margin-left:var(--side-w);min-height:100vh;background:var(--surface)}
 .topo-marca{background:var(--side-bg);color:#fff}
 .top{display:flex;align-items:center;gap:14px;height:64px;max-width:1180px;margin:0 auto;padding:0 24px}
@@ -270,31 +272,31 @@ dialog .acoes{margin-top:18px}
   <nav class="side" aria-label="Navegação">
     <img class="side-marca" src="data:image/png;base64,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" alt="Metrocasa">
     <button class="nav-btn" id="navCorridas" data-view="corridas" hidden>
-      <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/><path d="M9 11l1-3h4l1 3"/></svg>Corridas
+      <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/><path d="M9 11l1-3h4l1 3"/></svg><span class="nl">Descontos Uber</span>
     </button>
     <button class="nav-btn" id="navGastos" data-view="gastos" hidden>
-      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h9A1.5 1.5 0 0 1 19 4.5V6"/></svg>Gastos
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h9A1.5 1.5 0 0 1 19 4.5V6"/></svg>Gastos Uber
     </button>
     <button class="nav-btn" id="navConfig" data-view="config" hidden>
-      <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></svg>ADM Comercial
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>UBER Comercial
     </button>
     <button class="nav-btn" id="navVendas" data-view="vendas" hidden>
-      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
     <button class="nav-btn" id="navVendasAdm" data-view="admvendas" hidden>
-      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
     <button class="nav-btn" id="navBO" data-view="admbo" hidden>
-      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>ADM Backoffice
+      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>UBER Backoffice
     </button>
     <button class="nav-btn" id="navImp" data-view="importar" hidden>
       <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Importar
     </button>
     <button class="nav-btn" id="navHist" data-view="hist" hidden>
-      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>Histórico
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>Histórico Uber
     </button>
     <button class="nav-btn" id="navLim" data-view="lim" hidden>
-      <svg viewBox="0 0 24 24"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19l4-6"/><circle cx="12" cy="19" r="1.2"/></svg>Limites
+      <svg viewBox="0 0 24 24"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19l4-6"/><circle cx="12" cy="19" r="1.2"/></svg>Limites Uber
     </button>
     <div class="side-sp"></div>
     <button class="nav-btn" id="navSair">
@@ -315,7 +317,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== CORRIDAS ===== -->
       <section id="vCorridas" hidden>
         <div class="page-head">
-          <div><h1>Suas corridas</h1><p id="corSub">Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.</p></div>
+          <div><h1 id="corTit">Descontos Uber</h1><p id="corSub">Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.</p></div>
           <span class="chip" id="chipBase" hidden></span>
         </div>
         <div id="corBody"><div class="load"><div class="spin"></div></div></div>
@@ -328,7 +330,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== GASTOS ===== -->
       <section id="vGastos" hidden>
         <div class="page-head">
-          <div><h1>Gastos</h1><p>Histórico das suas corridas de Uber.</p></div>
+          <div><h1>Gastos Uber</h1><p>Histórico das suas corridas de Uber.</p></div>
           <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm" id="btnGasAtual">Atualizar</button><select class="inp" id="selMes" aria-label="Mês" style="max-width:240px"></select></div>
         </div>
         <div id="gasBody"><div class="load"><div class="spin"></div></div></div>
@@ -337,7 +339,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== VENDAS NÃO RASTREADAS (USUÁRIO) ===== -->
       <section id="vVendas" hidden>
         <div class="page-head">
-          <div><h1>Vendas</h1><p>Vendas não rastreadas da sua equipe. Preencha o número Salesforce, a campanha e o formulário do lead em cada uma.</p></div>
+          <div><h1>Vendas não encontradas</h1><p>Vendas não encontradas da sua equipe. Preencha o número Salesforce, a campanha e o formulário do lead em cada uma.</p></div>
           <button class="btn brand" id="btnNRSalvarTodas" disabled>Salvar tudo</button>
         </div>
         <div id="nrBody"><div class="load"><div class="spin"></div></div></div>
@@ -346,11 +348,12 @@ dialog .acoes{margin-top:18px}
       <!-- ===== VENDAS NÃO RASTREADAS (ADM) ===== -->
       <section id="vVendasAdm" hidden>
         <div class="page-head">
-          <div><h1>Vendas</h1><p>Vendas não rastreadas: quem já preencheu e quem ainda falta.</p></div>
+          <div><h1>Vendas não encontradas</h1><p>Quem já preencheu e quem ainda falta.</p></div>
         </div>
         <div class="tools">
           <select class="inp" id="nrSelFec" aria-label="Base"></select>
           <button class="btn brand sm" id="nrExcel">Exportar relatório (Excel)</button>
+          <button class="btn ghost sm" id="nrCsv">Base completa (CSV)</button>
           <button class="btn danger sm" id="nrExcluir">Excluir esta base</button>
           <button class="btn ghost sm" id="nrAtual" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Atualizar dados</button>
         </div>
@@ -360,7 +363,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== HISTÓRICO (ADM) ===== -->
       <section id="vHist" hidden>
         <div class="page-head">
-          <div><h1>Histórico</h1><p>Todas as corridas da aba Historico da planilha.</p></div>
+          <div><h1>Histórico Uber</h1><p>Todas as corridas da aba Historico da planilha.</p></div>
           <button class="btn ghost sm" id="btnHistAtual">Atualizar</button>
         </div>
         <div class="tools">
@@ -373,7 +376,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== LIMITES (ADM) ===== -->
       <section id="vLim" hidden>
         <div class="page-head">
-          <div><h1>Limites</h1><p id="limSub">Gasto do mês atual contra o limite da aba Corretores.</p></div>
+          <div><h1>Limites Uber</h1><p id="limSub">Gasto do mês atual contra o limite da aba Corretores.</p></div>
           <button class="btn ghost sm" id="btnLimAtual">Atualizar</button>
         </div>
         <div id="limBody"><div class="load"><div class="spin"></div></div></div>
@@ -382,7 +385,7 @@ dialog .acoes{margin-top:18px}
       <!-- ===== CONFIG ===== -->
       <section id="vConfig" hidden>
         <div class="page-head">
-          <div><h1 id="admTit">ADM COMERCIAL</h1><p id="admSub">Área restrita ao ADM: painéis da base dos usuários e acessos.</p></div>
+          <div><h1 id="admTit">UBER COMERCIAL</h1><p id="admSub">Área restrita ao ADM: painéis da base dos usuários e acessos.</p></div>
           <div class="pills" role="tablist" aria-label="Seções do ADM">
             <button class="pill" role="tab" data-sub="paineis" aria-selected="true">Painéis</button>
             <button class="pill" role="tab" data-sub="usuarios" aria-selected="false">Usuários</button>
@@ -405,12 +408,12 @@ dialog .acoes{margin-top:18px}
         <div id="subImportar" hidden>
           <div class="card">
             <h3>Importar nova base</h3>
-            <p class="hint">Aceita .xlsx, .xls ou .csv. Corridas: ID da viagem, data e hora, nome do solicitante, partida, destino, valor e gestão. Vendas não rastreadas: OBS, clientes, telefone, processo, data de contrato Anapro, empreend., tipo de venda, cat. uso, superintendente, diretor, vendedor(a)/parceiro(a) e gerente. Cada perfil tem a sua base: ao publicar, ela substitui só a base atual do mesmo tipo. A anterior fica guardada na planilha.</p>
+            <p class="hint">Aceita .xlsx, .xls ou .csv. Corridas: ID da viagem, data e hora, nome do solicitante, partida, destino, valor e gestão. Vendas não encontradas: OBS, clientes, telefone, processo, data de contrato Anapro, empreend., tipo de venda, cat. uso, superintendente, diretor, vendedor(a)/parceiro(a) e gerente. Cada perfil tem a sua base: ao publicar, ela substitui só a base atual do mesmo tipo. A anterior fica guardada na planilha.</p>
             <span class="lbl">Para quem é esta base?<span class="req">*</span></span>
             <div class="pills" id="impTipo" style="margin:8px 0 16px">
               <button class="pill" type="button" data-tipo="VENDAS" aria-pressed="false">Usuários: foi venda ou não</button>
               <button class="pill" type="button" data-tipo="BACKOFFICE" aria-pressed="false">BACKOFFICE: motivo da corrida</button>
-              <button class="pill" type="button" data-tipo="NAOREST" aria-pressed="false">Usuários: vendas não rastreadas</button>
+              <button class="pill" type="button" data-tipo="NAOREST" aria-pressed="false">Usuários: vendas não encontradas</button>
             </div>
             <label class="drop" id="drop" for="arquivo"><b>Clique para escolher o arquivo</b><span>ou arraste a planilha para cá</span></label>
             <input type="file" id="arquivo" class="sr" accept=".xlsx,.xls,.csv">
@@ -585,9 +588,11 @@ function iniciar(u) {
   $('#avatar').textContent = (u.nome.trim()[0] || '?').toUpperCase();
   const adm = u.perfil === 'ADM';
   $('#navVendas').hidden = u.perfil !== 'USER'; $('#navVendasAdm').hidden = !adm;
-  $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm; $('#navGastos').hidden = adm;
+  $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm; $('#navGastos').hidden = adm || u.perfil === 'BACKOFFICE';
   const bo = u.perfil === 'BACKOFFICE';
-  $('#navGastos').lastChild.textContent = bo ? 'Histórico' : 'Gastos'; $('#vGastos h1').textContent = bo ? 'Histórico' : 'Gastos';
+  $('#navCorridas .nl').textContent = bo ? 'Motivos Uber' : 'Descontos Uber'; $('#corTit').textContent = bo ? 'Motivos Uber' : 'Descontos Uber';
+  setBadge('navCorridas', 0); setBadge('navVendas', 0);
+  if (!adm) api('pendencias').then(p => { setBadge('navCorridas', p.corridas); setBadge('navVendas', p.vendas); }).catch(() => {});
   $('#corSub').textContent = bo ? 'Informe o motivo de cada corrida. O campo é obrigatório.' : 'Informe, em cada corrida, se ela virou venda. Todos os campos são obrigatórios quando foi venda.';
   mostrar(adm ? 'config' : 'corridas');
 }
@@ -600,7 +605,7 @@ function mostrar(v) {
   else {
     const bo = v === 'admbo', mudou = MODO_PAINEL !== (bo ? 'BACKOFFICE' : 'VENDAS');
     MODO_PAINEL = bo ? 'BACKOFFICE' : 'VENDAS'; if (mudou) { FEC_SEL = ''; DIM = 'solicitante'; PF = { q: '', sup: '', dir: '' }; BUSCA = ''; }
-    $('#admTit').textContent = bo ? 'ADM BACKOFFICE' : 'ADM COMERCIAL';
+    $('#admTit').textContent = bo ? 'UBER BACKOFFICE' : 'UBER COMERCIAL';
     $('#admSub').textContent = bo ? 'Painéis e acessos do BACKOFFICE: motivo das corridas por solicitante e departamento.' : 'Área restrita ao ADM: painéis da base dos usuários e acessos.';
     $('#senhaCriada').hidden = true;
     subir('paineis');
@@ -614,12 +619,19 @@ $$('.nav-btn[data-view]').forEach(b => b.addEventListener('click', () => mostrar
 let RIDES = [], MODO_BO = false;
 const ANAPRO_ICO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAP8AAAAwCAIAAABR1Dv8AAAe+klEQVR42u1de1BU1/0/59677+X9ElAUQShWokatmGqUoPhGI1HiOLX0MSa26eRVjRNtG2O1nbbjpCbWcdqZtmEaq0RBCWAFkVYRQRNRfCEqGiw2gKzLwr7uvef8/vjqyc3dZd1dMPkl45mMQ+DuuefxPd/v5/v9fr5nMaUUPW6P29e4UYQoQgQhGSGCEEWIQwg/+BNGSIMId/9H7gufFB4v3uP2NW8YUYwQhzBCiFCKERIQ4RFCCFOEJIRlzMEzHp98rPsft2+C9kcP1D1CCJEH/3P/V5QghCnCFCOsfO6x7n/cvgHanyKEEMGuPtnymYNwHCIII4QxppRiHscMM/B6TBFCGD9GPo/bN03vU4I4DnXc6D/20X91ujBKKaKI43hJJGExzkUrR8NpoErN/1j6H7dvxAF4gHAkQUuGGXCIhClCiEMcJkjPWTgOIYwoAuTzWPoft2+iCeAQ4inhZILvSz/CFCFCEEUIUfxY+h+3byTyYd4tBHH4B4eBI4gHsE9VmH8Q0k8IIYR8wfHAGCHEcRzGOOg+fTk2GAfXM+tWGd2ilApCkHOXZZlSynGc55+8/tLfXaTU65IOVjgopZTyPO+1N0qpLMuwa0Mb/aOUYoz9WRBCCDwM//rXOSKU8jxHKaUYlkqklMMahHiZucEYI8w5iewiEsISQjym908HohTxPBaCmxjHcV4nBvsX3LbBJg30V0mSgpPXgcZJCAlOWH0M0v/983q8ffQ8JGfAc2swxmxVh+Swea6z70WGUQU6cVEiCGEO48/1OeYQ4rWCRtBqZUS5+2ZBpnyfXs9zAkIajL7o8hIaeLwfNvjs2bMVFRWyLMOSgeCaTKbFixenpKQEKljQp8vlOnjw4KVLl7RaLdOCGGNRFCdNmjR//nxYJjh7D5UzeKC/v7+0tPTGjRtarRZ+43a7U1JSlixZYjAYArUnMKp79+598MEHfX19YAfYX7OysnJycoIzJjzPt7W17d+/3+VysaUbvDhSSrVabUJCwqRJk9LS0mAKylnfuHGjoqLCYrHA74dE4jHGkiRFRkbOmjVr/PjxAykFsHUg97dv37506VJbW5vFYpEkaaCRYIydDueUyZMXL8mz3ZWuXOikIo8R5QhClAo8198VdueWBmOCEMEUISTLtF9nlEak6ZHejRClHCYylWQUEatLeyJcCEL0u7u7t27d2tLSohRTjUbjdDrv3Lmzbds2WZa1Wm2g3V69evVPf/qTxWLBDxqTg6qqKkppXl6eUjh8iwj02djYuH37dowxM6+EEEEQEhISZs2aFejJh1EVFRX9+c9/NhgMyiMqSVJdXd2oUaOCOPwg/e+///6ePXvMZjPb/sHgKJX1i4qKWrx48Q9/+ENBEMBug+SVl5fv2rXLZDL5hp3BHbySkpL8/Pw1a9ZoNBrVfgHiEgSho6Pj73//e0NDQ2dnp9vt9r0jHOb6+/qpKC1ekue0kGtnBNkRiqmLx3ZMCUd5juMEnkcEUUwoLCHWuZ1cyydOQmWEeEp5jtf0O+XUcca0J4JCPsXFxW1tbTExMbBkzKqGhIQ0NDScOnXqu9/9bhAYoLe3lxASGRkJH2Qf5zjO4XDs3r07KSlpwoQJoigGYCJFked5s9kMYB26dblcAXWiNOItLS2VlZUREREajUYpMTzP9/T0FBUV/eIXvwhUakFTiKIYHh5uNBpFURxa6QcbuHv3bqfT+bOf/Uy5Lxhjs9lsNpuHXPo5jnO5XLt370YIrV27lmk0pehXV1fv2rWrvb1dq9VqNJqHakwOcwLH6/V6hBDHi0YtlSU9RwmP9UjWIarFmCNUAsVPMFB7NBhpdIIJUYSxhJDE8Rymsl6LEEWB4ROEUFtbW2VlJWg+aOy8UkrtdntRUZHNZlN5mf7jaflBkx40t9vN83xXV9d7773X1dUF4CegvVcOUnmuAuoHRrVv3767d+9qtVo4TqzBdtbV1V24cCE4DxJjDK8gQ93Ar42IiCgtLT116hQofqU/MFAbzEvBT4uOjt63b9+///1v5a5ByKG0tHTLli137twxmUzwVz8ngwhFCCGKKaGIs1FKiKwlFBEsyVikWEKIUnyf2YAphwmHCIcohwiPZT2SjYhijB0I+S39THEeOnTIYrHodDrPOAwhxGAwnD9/vra2NggJYFDH606YTKbm5ubf/e53PnDhQPhH9XwQdokQotFozp49W1tbq9frlXCf9anRaHp7e/fv3x+oHmVr67lisCYcx/FfbJwfTTlH5vMcPXpUCfG97hF7aRBNtbBgAY4cOcLQIPzQ1NT07rvvYoyZHvE/vvmAvckRzFEkUYRlzBMOEUwIJhDVp1+MhD7ggWJEBUQFhDiICgkBxXmuXLlSVVXF87wkSV5VKcz/wIEDM2bMCAsLG0wMxFP16nS6o0ePJicn/+QnP1HJ36OIV6hERxTF0tLS/v5+g8EwkBtnMBiqq6tzc3OnT58edExJ2aHb7QZroJrpQ+eLMQaEwIYK5/Pq1av37t2LjIz0PMBKuOh0OhFCgiA89EXKUBIhRKfTCYIA7hn8UqPRXL58+c6dO4mJiZIk8TwvimJRUZHD4TAYDAzm+aUfOYxZnIdDmMeI5ynigOOJIdBJEfX2QcoIoRxCGAPjU/AfxhFCSktLOzs7AfYokRxbBdCRV69era2tXbp06dCGkAGkFhUVJScnz58/X5KkwaQXAn31qVOn6uvr9Xq9clIQfWK/4Xne5XIVFxdPnTpVEIRBBkBlWU5KSkpPTwdl76f0s41obGzs7u5WeucMXfh+tSAI06dPj42Nfej4mb0CeIkxbm5u/vTTTwHEss8CfIVRCYJw+vTpM2fO6HQ6lejDlH3IDEVUliUYP6HUJcpUkoiEEeIxIpgiDcIaXqAe5sLllijkegnFAnKKoiRjhP2TfliFlpaW+vp6cE1g0AAoRVEUBIFFr6AdOnQoOzs7NDR0CNU/dKXT6d59993o6OgpU6bAAXi0qURKEUIg0729vRAnZbLucDg4joNwKiyI2Ww+d+5cdXX1/PnzBxNGBKAye/bsNWvWBNfDqVOnNm7cqIySgX/iQ7xA/sxm8+uvv56UlBTES1taWtavX2+xWBgwVmoHGEldXZ3NZgsLC1NhM0mSzGazj9g/x3FaXtAaDQghfSgenuYkkgtTjlIeI6qhnNhn7LxFef5+iIlDGCGiMdmHJ2llzoUQxoRgLLslGhFLEA0E+RQXF4OPAkYTJsZxXHJy8rVr11gMhOM4QRAuX75cUlJSWFg4hIFkdgCsVuuOHTt+85vfDB8+fAhPlw/Id/To0dOnT+t0OohOMpWWnJzc1dXlcrmYVwdHArCfyWQapPoH28LyKn4iHxhJZmZmcnJyc3MzU/+g+x9qkOEZaAENnlKalpaWlJR0584do9HIPs4MDsdxbrf7xo0b4DeqUgQFBQV5eXkA2Hy8wmAwIISMIVzW7GE8L1BCMEKUYo7jbn3s7m6HpNZ9OrPDYQ+JdU/OicQh5vvMf4IQMSFEEUF+JaIxxufOnTt27BjYfRaMt9vts2fP3rFjx7hx45RWjFIqimJZWVlHR8fgU+gqt1UURYPBcOnSpe3bt/f19YHNfaSIH3xZ0PFMHGVZjouL27Fjx/Llyx0OBxsDuP4XLlyorKwcEvoAW22saD6eZA/zPA+CMpj3BtTgU6Ghocq4vkp5W63Wzs5O5cpwHOd0OjMyMl566aVRo0YN89ni4+PDw8MRQoJGK2j1mBc4jRZrtFirQQKPBYFg+nkMnlJJkhBPEUZURERESHpQ+ShgxPsh/eDwvf/++w6Hg2k4+GVSUtKKFSuio6OXLFmi0klGo/HGjRvFxcUB+DT+NUEQRFEMCwurra3duXMn01KPDvEfPXr06tWrgiCwcBPP87Is5+XlRUdHL1iwIDk5GRIID9acut3usrKyrq4uOC1DNZJAFxN9Fc3HdoAh5XleZYIopTExMcyJ8t2Y++pJdiOYukQ3ohQTigmlFOn0OkIJ5hDlEeYREmTEy4iniKMIU84fxf+f//ynoaFBp9OpCAjZ2dkpKSkOh2PmzJkTJ06EwDx7wGAwHDly5ObNm4NRz2BG3G63ZwjPaDRWVlbu3bvXczXREHFUMMY9PT179+5VYg/QVUlJSbm5uZIkDR8+vKCgQBX5NZvNra2tFRUVQ3Iyfav8b0aDKKKfFsYn0Z/HlHKU8pRyiBJKCcLAbyaYIiwjTBAGAES5h9p9u93+4YcfgiVlIxBFceTIkcuWLYMob3h4eH5+PgAD9lmdTvfZZ5/t2bPHz4ikpxaHJOXChQt/+tOfqoIVzOHeuXNnXV0dHAAf0hP0rnz00UfXrl1TnnyI4i1btiwuLg4seHZ29pgxY5h/yYx+WVnZ7du3A8I/D42xBCcW/08aGyqLPg1Evwu+wh1RiiWEJIQkiiSCZcJJBAPgxwhBvJ9HiEfIZ8AElF9dXd2ZM2eUCULwUebMmZOUlCRJErA4ZsyYMXny5N7eXjYNQMB1dXWXL18OWv1zHJeamrpq1apFixYBylemDDmOk2X5j3/84+3bt1VZiCFxdjs7Ow8fPqxi3blcrpSUFCC0gbhHRkbm5+er0pl6vf7WrVsVFRWD2ddB2o3gAmJfTztDEUIScrlxt5PancjhRA4XdbiQRURWiu8TH6Cy/fP18b0KFovlgw8+UKZgQfEnJibOmzcPUtYA1/R6/cqVK0NDQ1XEz66urqKiIiUsDmgbAENTSteuXfvMM8/Y7XaI2THWmlarvXnz5rZt26xWqyfIHqT0VFRUtLe3azQaZTqWEFJQUAA0JxbTyMnJGTt2LGRz2JMajaa8vLytrS1o95e9kTEgVDQQZWNECbZEQDkJun7Da/NBgoDPulwuZWLBz0DTUGh9FBkrTJoVPinH/GSOeVKO6clnTFOejsycGIc0EkESuMPKix8436Su6urqc+fO6fV6ZcRNFMWlS5eOGDFCGREjhEyYMCErKwucYyXDtqGh4eOPPw7a/wPEbzabf/7zn6empqqSlACyGxoafv/733vNvwYd6rl161ZpaakKibnd7ilTpjz99NPKucuybDQa8/PzJUlSmjiDwdDZ2VlSUhL0SECVCILA2A3AdBC8NSUJAvitt27dUmE2P7PasPteKQ8srOS1NTU1XblyBfI/Xy6mQpSiqOG6zBmRY6aZUp8yjZ5mGj3NmDEzcuQTsZiXESIcVuMrwceiW63WkpISSG/B5oERGD169Lx585RYDVSUIAj5+fn19fUAG2D+giD09/fv3bt38uTJg6nekGV52LBh69ate+2119xutyAIoOcA/Oh0urKysoyMjFWrVilD8oOJWhw4cKCjo4MldwG86fX6FStWhISEMCIDi8pnZ2eXlpZ+/PHHjDIJzkllZeXixYvHjBkTUPgcFMfRo0c7OzuVGUYWVhrIZwDtYLfbGxoaHA6HqiTIH4oEIeSdd96Ji4vzn1IFx9LlcjU1NVksFsbWBKkAMs+jjzWho9W1N29eNxgNCEp4MXbb3VExEbPnZWu0BsxuP8H3jYUwUImdRqPZv38/OHxwGGAhHA5Hfn5+TEyMai9B3CdMmDB9+vTKysqQkBClOqmvrz9+/Hh2dnbQ7BdIQ06cOPGVV175wx/+ANRlNgbItu7atSsxMTEI4r4n4m9tba2urgaiC5N+p9M5ffr073znO6rKRpB+rVb7/PPPX7hwAYQellEQBIvFsnfv3k2bNgVR6Xb9+vXW1lY44X5KP/MsdTqdSguAw/bQxRFF8dSpUwEZT1Y/KQgCA4pMben1egjSP+KkJK4+erjsozKD/j4Th+M4h90+fMTwrKemxsSEEELuc4QoQnhg6ddoNJ9++mlJSQlkcJkRtNvt6enpkMNHA7CUCwoKTp486XQ6QevA6Wfq32w2B53+hMBOXl5eZ2fnX//6V7DygCmBXyXL8vbt2+Pj49PT00EEAy2GZISFPXv2dHV1KRlNsLvLly9XMmdUGCwrK+upp56qqqoKDQ1lENloNNbU1CxatGjChAmBHn69Xq/0OvzhZitSPdRT9BMSEsLCwhgQV6Z12fkBba2MczzUHYceNBoN+B5KvSCK4ogRI6Kjox9pVp6NPCI8gqlFAI2hYWEY8aD1Va8fcCf+9a9/3blzR6PRsEAnTG/16tUmk4nBcWWDfR03blxeXp7b7VbiotDQ0HPnzh0/fnyQ6U/os7CwMCsry263K7UdHLPu7u7f/va3UAYAaswz4u4jpgGrdv78+ZqaGqW9xhg7HI45c+ZkZWUNNHeO43Q6XUFBQVRUlMvlUhoNm8124MABOEgBTR+ocswgs+IHH14pDI+NkGEz+Dc7O1uv1z+U9wYEfc86AXC4ZY8Gp8jlcjEWDDPXgiA8++yzgVZlBA2PlUGR+3EahBEe8AaUL8xZFEWoYCotLQUqrzIfERkZmZiY2NfXZ7PZent7e3t74Qer1Wq1Wnt7e3t6evr6+tLT01XmDzrfu3evKmoZnPRrNJp169alp6c7nU6lKgVcfuHChXfeeYdFPwINq8uyXF5eDoEL1fiTk5NtNpvFYrnnrVksFqvVGhsby/hhIHNg+o8fP15fXx+E8lNp00DTJqDyJUnq6emZPXv2okWLHqqDwWaqcrEAL1V0I89PMYMMz/T19RUUFMycOXNo6V6BcqXuvxo/+O9Bqljw1HyEkH379oHdVwaweZ7v7e1dv349rIIysKMMhyOEnE6nZymnVqu9du1aVVXVs88+63stlC/11NMwwvj4+PXr12/YsMFmsykjDISQ0NDQ6urqMWPGFBYW6nQ6/08awJIzZ85UV1er3ivLckhIyJ49ew4fPuybI+lwOKD4SwlXOI7r7+/fs2fPxIkTA+LeOJ1Oz1JmP3UErB7AxREjRhQWFq5cudJoND7UBMmy3N/frzpyENT2VGrKibOeoRkMhjVr1rzwwgvMNfqq8mufB4YY7veM+cBiNTY21tbWGo1GT3hHCLl79y5AauWWKIEjCCKcEFXhC0Loww8/nDlzZkRExGBQIHiBmZmZr7766ubNm1U8ZwgB7d69e+TIkTabzWuw2WtsFBLbRUVFdrtdxeOHuTgcDrvd7lvvsptXlBLGqG8nTpzIzc0VRVGpHXx4+SkpKU899RRgFf8FiEk/gNURI0ZkZmbGxcV5vTSJ4UblLHJyclJTU5UvlWX55MmTFy9eBIWi2n1BEFauXGkymWAveJ4PDw8fPXr0k08+GQRXdMj9AfXbsYf0wxCdTufBgwedTqfXKBW4EZDh8srjY6IGc1Y9Bhc3lJeXf+973xukKQSVNnv27JaWlr/97W8QZFS+CCG0ZcsWQRAGclK9FijV19efO3fOq3pWBr58D0yJOpQn1ul0lpWVTZs2zR/1D0nlp59++sUXXxwqTKwcvypApCq6feGFF0aOHKnqYe7cuRs2bLh+/XpISIiS0gspApvN9uKLL6r4yeyl/pzbIT8k8GpQ1t7VqBK9YIybmprq6+tVFxZ4hZVe20N554IglJWVffbZZ75DCv7fG1NYWLho0SLwgJXhDog/gJvhZ6jn3r17+/fvB+3ug6XoLwnR29zPnDlTU1PjZzIIIJPSAZX9a54Ps8CdP0sB8IYlmOFft9s9cuTIzZs3JyUlOZ1OlRfLcVxJSclbb73V19cnSRK4vz5e6vlLkFRlVtvPgn3WPM/PQymGnIrJXFxcbLPZVIpBmfaDhKJnuEMZZwAEpSpvg98D++Wf//zn4IlN0KHRaFy7dm16errD4VAeABak8r+3mpqas2fPqhSzp9fhPw9RtRMgysXFxQExn5XLy/vXPB/2DFIpb5705Oiza3/Y/gLZKS0t7e23346JiQFOh3IKYWFhNTU1mzdvtlqtOp1uoJoEnudVzgO4lO3t7d3d3TBs/4volXP83//+19raCp0rIbdOpxvorhRBuTfV1dUnT56ERCa7ags4xmy3vF4N4jVkrsxZKutNeZ4vKytbsmTJqFGjBmnsgNkWGxu7bt26N998s6enh8V6fWSFvBrcu3fvHjp0iDkVShzvZyG5Vzea8aCgN5PJdP369fLy8sLCQn/m/pV/s46qDEWSpLFjx77xxhtvv/12b28vwGNGdjKZTNXV1f39/Zs2bUpISFAlN+Axs9kcHh6ukn4ga23YsCE3NxcCBuwCCN8EPvZqhNCRI0c6Ojo0Go1S+0CgcqB6sc9xv91u379/Pyv9BP0NsY6XXnopISEBoJ5yQD6u8mSu3ieffAKZKaS4GuTevXv79u17/fXXB1+VC4PMzMx85ZVXfv3rXzOj7CdRkQXIS0pKLl68GBISoqTy2+32goKC3NxcqN8NdGA9PT1/+ctflDw5wD/l5eW5ubnx8fFfoTsYqOPI8g+EkGnTpr3xxhvbtm0DkWDgXpblsLCwhoaGjRs3btu2LT4+XnUAQM1PnDixsbHRU000Nzc3NTUpOTU+oItS+plWBbgL6oadn0mTJg1kaQWm+Kuqqj755BPmPmKM4YKanJychQsXBr123/72t0+fPn327FkIXMD50el0VVVVixcvzsjIGDz6hwOQk5PT3t7+3nvvMWDmJ3sCiKiVlZXKWA04nRkZGT/60Y8iIyODHl5nZ+fOnTuVReWCILS1tVVXV69evfqRVqU9ogYWYNasWbIsb9261e12M0IA4IWQkJCWlpZ169b96le/UrGb4OcZM2b84x//YGwApCAFKvVRQNKvNNQM+kqSFBUVNX369IGcUo6VrhYXF6vslM1mi4mJee6552DbgrhCDJamoKAAboBiuJzn+Xv37jHy40AHwM+6DYapVq9evWDBgv7+fiUp1UcyiK1IWVlZe3s7y28w12Xu3LmRkZGeWU//24IFC771rW9BLBzwJByAgwcPtra2esU2QQOtL61BkWdOTs7LL78Mu6y8MA9yjlevXt24ceP169dV2EmW5bS0tLlz59rtdpX0K7POqmsCB+Jgqzx7Vd7dZrMtXLhw5MiRA/nf9y3CwYMHr1y5orzNFPTivHnzRo0aBXY80Gu9eJ4HDJeVlTV+/Hi4IInNR6PR1NTUNDU1+eZj+s8xBFF++eWXx48fb7FYvPq7KsECc9nW1lZaWqqisjqdztGjR+fl5THsHkSjlEZEROTl5bHrblga6Pbt26Wlpb5L1P8/WwDg2C5ZsuS1117T6/VAnmObK4qi0Wi8ffv2hg0bzp8/75lP+PGPf5yRkWG1Wof20nZl0KW7u/vJJ59cuXKlj6vhOYxxR0fHwYMHQVLZlw709/cnJiauWLFikKYZcoSrVq2CVIiy8MVisRQXF0PN7kAb74/uZ+ELSmlUVNSmTZuGDx/u2a2qYIAN76OPPgJvSXnyMcZLly4NDQ0djBQy5vP48ePhpLG4nlarPXHiBFS9eZLYVFc7fjmYPtCDB+GQ559/fs2aNWxSLEwEXt/Nmzc3bdrU2NjIpgnqPyoq6pe//OXYsWOh/gZWRsnPGYz0U0qtVmtmZuabb74JZOSBuuUwxidOnGhvb2cJRZZjX7ZsWWxsrNILDFoCJk2a9Mwzz4DvyHozmUzHjh2DskmEkCRJQEpT4XL/71uGRU9NTX311VehqsNrOBK2DRRYR0fH4cOHQfRZvZjNZnviiSfmzp07+LtYIBQIBdCsNhpM33//+9+KigqYOFDEVOQIUKKP1A6wtVWujz8saAYHCCErV678wQ9+ABe2KctfwAJ0dXVt2bLl+PHjStMqSVJGRsb27dtnz55NCLFarVC1p2K4BHqfiiiKdrud47g5c+Zs3bqV1UINtIACQigkJESv1ysXwul0Tp06dcmSJUNSlABq77nnnmtoaICYLoPdMTEx7GKj6OjoqKiou3fvshJ1t9ttMpmGDRsWKAli5syZHR0du3btUhEYYWvDw8Ojo6OZBY+MjOzu7lbexmwymVasWAE4cPDal1IKRc+NjY2MQOF2u3U6XUxMDNvslJSUY8eOQRknjJPn+YDmHkSLj49nOSZ26WxiYiJE9/2xurBi3//+961W64EDB5xOpzLfAgGVtra2HTt2TJ06lXULt3nGxMS89dZb9fX1tbW1Z86c6evrY7TFQCuBIJgWFxeXmpq6fPnyKVOmwLx851Xuj765uZkF9aCvtLS0qKioIam3Z520tLSwaikYXFxcXHJyMvveqNbW1r6+PpZtkCTJaDSOGzfO/6SVMnV98eJFFaUUpCo+Ph5ILDCvjo6OtrY2eAXIQWho6Lhx49jdjEOiejs7O69duwYRQxheaGhocnIyO2N2u72lpQW2HyJOISEhQcw9oOZyuZqbm9mXkbEagKSkJH++2oy5uWAw29raHA6H59VacAHZ+PHjVXkY5dcWdXR0dHd39/b2BkqJY1gavqUmISGBxeU9+1FjS9iMgSL3Q1Le7/sIDemFFv4yRpTfL+b1SaXmG5IV8D39r4WnO9DgWRwvoI+ooMEQ3vWtdLEeIv3Kryrw6nIN7S2cvgtNvLsmwWKPgaqcVN+6x+C+50uH8GT6mJqSYRbEdx4OHpd6ft1BoKjD672FPvbRUwxUFJWg3feANgs/1MX+Blwh5lX6/WcTPOpbcr2+6CtJAwf30iA+5Vslf2nt/wDc2VETyOAjcQAAAABJRU5ErkJggg==';
 const ehLink = v => /^https?:\/\//i.test(v || '');
+function setBadge(id, n) {
+  const b = $('#' + id); if (!b) return;
+  let e = b.querySelector('.badge');
+  if (!n) { if (e) e.remove(); return; }
+  if (!e) { e = h('span', { class: 'badge' }); b.append(e); }
+  e.textContent = n > 99 ? '99+' : n; e.setAttribute('aria-label', n + ' pendente' + (n > 1 ? 's' : ''));
+}
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
 const ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>';
 
 async function carregarCorridas() {
   const body = $('#corBody'); body.replaceChildren(carregando()); $('#bulk').hidden = true;
-  try { renderCorridas(await api('corridas')); if (SESSAO && SESSAO.perfil !== 'ADM') apiCache('gastos').catch(() => {}); }
+  try { renderCorridas(await api('corridas')); if (SESSAO && SESSAO.perfil === 'USER') apiCache('gastos').catch(() => {}); }
   catch (e) { body.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 function vazio(titulo, texto, ok) {
@@ -627,6 +639,7 @@ function vazio(titulo, texto, ok) {
   return h('div', { class: 'vazio' }, big, h('h2', { text: titulo }), h('p', { text: texto }));
 }
 function renderCorridas(res) {
+  setBadge('navCorridas', res.concluido || !res.total ? 0 : res.total - res.preenchidas);
   const body = $('#corBody'); body.replaceChildren(); $('#bulk').hidden = true;
   const chip = $('#chipBase');
   if (res.fechamento) { chip.hidden = false; chip.textContent = 'Base importada em ' + res.fechamento.importadoEm; } else chip.hidden = true;
@@ -1049,7 +1062,7 @@ const CAMPOS = [
 const chaveCab = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let IMP = null, IMP_TIPO = '', IMP_ARQ = null;
 $$('#impTipo .pill').forEach(p => p.addEventListener('click', () => { IMP_TIPO = p.dataset.tipo; $$('#impTipo .pill').forEach(x => x.setAttribute('aria-pressed', String(x === p))); if (IMP_ARQ) processarImport(); }));
-/** Lê o arquivo de acordo com o tipo escolhido (corridas ou vendas não rastreadas têm colunas diferentes). */
+/** Lê o arquivo de acordo com o tipo escolhido (corridas ou vendas não encontradas têm colunas diferentes). */
 function processarImport() {
   const body = $('#impBody'); IMP = null;
   if (!IMP_TIPO) { body.replaceChildren(h('div', { class: 'alert warn', text: 'Arquivo carregado: ' + IMP_ARQ.nome + '. Agora escolha acima para quem é esta base.' })); return; }
@@ -1158,7 +1171,7 @@ async function publicar() {
   } catch (e) { toast(e.message, true); if (btn) { btn.disabled = false; btn.textContent = 'Publicar nova base'; } }
 }
 
-/* ---------- Importar: vendas não rastreadas ---------- */
+/* ---------- Importar: vendas não encontradas ---------- */
 const CAMPOS_NR = [
   ['obs', 'OBS', k => k === 'OBS' || k.startsWith('OBSERV')],
   ['clientes', 'Clientes', k => k.startsWith('CLIENTE')],
@@ -1186,7 +1199,7 @@ function lerPlanilhaNR(buf, nomeArq) {
     }
     const n = Object.keys(mapa).length; if (n > melhor.n) melhor = { r, n, mapa };
   }
-  if (melhor.n < 3 || melhor.mapa.gerente === undefined) throw new Error('Não encontrei a coluna GERENTE. Confira se esta é a planilha de vendas não rastreadas e se o cabeçalho está na primeira linha.');
+  if (melhor.n < 3 || melhor.mapa.gerente === undefined) throw new Error('Não encontrei a coluna GERENTE. Confira se esta é a planilha de vendas não encontradas e se o cabeçalho está na primeira linha.');
   const txt = x => x == null ? '' : String(x.w ?? x.v ?? '').trim();
   const linhas = [], problemas = [];
   for (let r = melhor.r + 1; r <= rg.e.r; r++) {
@@ -1222,21 +1235,21 @@ function renderImportNR() {
   b.append(h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, cols.map(([, t]) => h('th', { text: t })))),
     h('tbody', {}, I.linhas.slice(0, 8).map(l => h('tr', {}, cols.map(([k]) => h('td', { text: l[k] }))))))));
   if (I.linhas.length > 8) b.append(h('p', { class: 'nota', text: 'Mostrando 8 de ' + I.linhas.length + ' vendas.' }));
-  const pub = h('button', { class: 'btn brand', style: 'margin-top:16px', disabled: !I.linhas.length || !!I.problemas.length, text: 'Publicar base de vendas não rastreadas' });
+  const pub = h('button', { class: 'btn brand', style: 'margin-top:16px', disabled: !I.linhas.length || !!I.problemas.length, text: 'Publicar base de vendas não encontradas' });
   if (ignorar) ignorar.addEventListener('change', () => pub.disabled = !ignorar.checked || !I.linhas.length);
   pub.addEventListener('click', publicar); b.append(pub);
 }
 async function publicarNR() {
-  const ok = await modal({ titulo: 'Publicar vendas não rastreadas?', msg: 'Cada gerente passa a ver as vendas em que o nome dele está na coluna GERENTE, na aba Vendas. A base anterior de vendas não rastreadas deixa de aparecer (os dados continuam na planilha). As bases de corridas não mudam.', ok: 'Publicar' });
+  const ok = await modal({ titulo: 'Publicar vendas não encontradas?', msg: 'Cada gerente passa a ver as vendas em que o nome dele está na coluna GERENTE, na aba Vendas. A base anterior de vendas não encontradas deixa de aparecer (os dados continuam na planilha). As bases de corridas não mudam.', ok: 'Publicar' });
   if (!ok) return;
   const b = $('#impBody'), btn = $('#impBody .btn.brand'); if (btn) { btn.disabled = true; btn.textContent = 'Publicando...'; }
   try {
     const j = await api('importar', { tipo: 'NAOREST', arquivo: IMP.nomeArq, linhas: IMP.linhas.map(({ linha, ...r }) => r) });
     IMP = null; IMP_ARQ = null;
-    b.replaceChildren(h('div', { class: 'alert ok' }, 'Base ' + j.fechamento + ' (vendas não rastreadas) publicada: ' + j.corridas + ' vendas de ' + j.solicitantes + ' gerentes.'),
+    b.replaceChildren(h('div', { class: 'alert ok' }, 'Base ' + j.fechamento + ' (vendas não encontradas) publicada: ' + j.corridas + ' vendas de ' + j.solicitantes + ' gerentes.'),
       h('div', { class: 'acoes', style: 'justify-content:flex-start' }, h('button', { class: 'btn ghost sm', onclick: () => { mostrar('config'); subir('usuarios'); } }, 'Conferir acessos dos gerentes'), h('button', { class: 'btn ghost sm', onclick: () => mostrar('admvendas') }, 'Ver painel de vendas')));
     toast('Base publicada');
-  } catch (e) { toast(e.message, true); if (btn) { btn.disabled = false; btn.textContent = 'Publicar base de vendas não rastreadas'; } }
+  } catch (e) { toast(e.message, true); if (btn) { btn.disabled = false; btn.textContent = 'Publicar base de vendas não encontradas'; } }
 }
 
 /* ============================================================
@@ -1248,8 +1261,9 @@ async function carregarVendasNR() {
   try { renderVendasNR(await api('vendasNR')); } catch (e) { b.replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
 function renderVendasNR(res) {
+  setBadge('navVendas', res.concluido || !res.total ? 0 : res.total - res.preenchidas);
   const b = $('#nrBody'); b.replaceChildren(); NR = []; $('#btnNRSalvarTodas').hidden = true;
-  if (res.semBase) { b.append(vazio('Nenhuma base de vendas disponível', 'O Marketing ainda não importou as vendas não rastreadas. Volte mais tarde.', false)); return; }
+  if (res.semBase) { b.append(vazio('Nenhuma base de vendas disponível', 'O Marketing ainda não importou as vendas não encontradas. Volte mais tarde.', false)); return; }
   if (!res.total) { b.append(vazio('Você não tem vendas para preencher', 'Se você esperava ver vendas aqui, avise o Marketing: seu usuário precisa ter o mesmo nome da coluna GERENTE na planilha.', false)); return; }
   if (res.concluido) { b.append(vazio('Tudo preenchido', 'Você preencheu as ' + res.total + ' vendas desta base. Elas voltam a aparecer quando uma nova base for importada.', true)); return; }
   const pct = Math.round(res.preenchidas / res.total * 100);
@@ -1313,7 +1327,7 @@ async function carregarPainelNR(fid) {
   try {
     PNR = await api('painelNR', fid ? { fechamento: fid } : {});
     const sel = $('#nrSelFec'); sel.replaceChildren(...PNR.fechamentos.map(f => h('option', { value: f.id, selected: f.id === PNR.fechamento }, f.id + ' · importado em ' + f.importadoEm + (f.ativo ? ' (ativo)' : ''))));
-    ['#nrSelFec', '#nrExcel', '#nrExcluir', '#nrAtual'].forEach(x => $(x).hidden = !PNR.fechamentos.length);
+    ['#nrSelFec', '#nrExcel', '#nrCsv', '#nrExcluir', '#nrAtual'].forEach(x => $(x).hidden = !PNR.fechamentos.length);
     renderPainelNR();
   } catch (e) { $('#nrAdmBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
@@ -1321,7 +1335,7 @@ $('#nrSelFec').addEventListener('change', e => carregarPainelNR(e.target.value))
 $('#nrAtual').addEventListener('click', async () => { await carregarPainelNR(PNR && PNR.fechamento); toast('Dados atualizados'); });
 function renderPainelNR() {
   const b = $('#nrAdmBody'); b.replaceChildren();
-  if (PNR.vazio) { b.append(vazio('Nenhuma base de vendas importada', 'Use a aba "Importar" e escolha "Usuários: vendas não rastreadas".', false)); return; }
+  if (PNR.vazio) { b.append(vazio('Nenhuma base de vendas importada', 'Use a aba "Importar" e escolha "Usuários: vendas não encontradas".', false)); return; }
   const k = PNR.kpis, pct = k.total ? Math.round(k.preenchidas / k.total * 100) : 0;
   b.append(h('div', { class: 'kpis' },
     h('div', { class: 'kpi dest' }, h('div', { class: 'l', text: 'Preenchimento' }), h('div', { class: 'n', text: pct + '%' }), h('div', { class: 's', text: k.preenchidas + ' de ' + k.total + ' vendas' })),
@@ -1352,17 +1366,28 @@ $('#nrExcel').addEventListener('click', async () => {
   try {
     await carregarXLSX();
     const P = await api('painelNR', { fechamento: PNR.fechamento }), k = P.kpis, wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Relatório de vendas não rastreadas - base ' + P.fechamento], [],
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Relatório de vendas não encontradas - base ' + P.fechamento], [],
       ['Vendas importadas', k.total], ['Preenchidas', k.preenchidas], ['Faltam preencher', k.faltam], ['Gerentes', k.gerentes], ['Gerentes que concluíram', k.gerentesOk]]), 'Resumo');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Gerente', 'Superintendente', 'Diretor', 'Total', 'Preenchidas', 'Faltam', 'Status', 'Tem login'],
       ...P.gerentes.map(g => [g.gerente, g.superintendente, g.diretor, g.total, g.preenchidas, g.faltam, g.faltam === 0 ? 'Concluído' : 'Pendente', g.temLogin ? 'Sim' : 'Não'])]), 'Por gerente');
     const done = r => r.salesforce && r.campanha && r.formulario;
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['OBS', 'Clientes', 'Telefone', 'Processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Nº Salesforce', 'Campanha do lead', 'Formulário do lead', 'Status', 'Preenchido em', 'Link do processo'],
       ...P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, r.formulario, done(r) ? 'Preenchida' : 'Pendente', r.preenchidoEm, r.link])]), 'Vendas');
-    XLSX.writeFile(wb, 'vendas-nao-rastreadas-' + P.fechamento + '.xlsx');
+    XLSX.writeFile(wb, 'vendas-nao-encontradas-' + P.fechamento + '.xlsx');
     toast('Relatório da base ' + P.fechamento + ' gerado');
   } catch (e) { toast(e.message, true); }
   finally { btn.disabled = false; btn.textContent = 'Exportar relatório (Excel)'; }
+});
+$('#nrCsv').addEventListener('click', async () => {
+  try {
+    const P = await api('painelNR', { fechamento: PNR.fechamento });
+    const cel = v => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
+    const cab = ['OBS', 'Clientes', 'Telefone', 'Processo', 'Link do processo', 'Data de contrato Anapro', 'Empreend.', 'Tipo venda', 'Cat. uso', 'Superintendente', 'Diretor', 'Vendedor(a) / Parceiro(a)', 'Gerente', 'Nº Salesforce', 'Campanha do lead', 'Formulário do lead', 'Status', 'Preenchido em'];
+    const linhas = P.rows.map(r => [r.obs, r.cliente, r.telefone, r.processo, r.link, r.data, r.empreend, r.tipovenda, r.catuso, r.superintendente, r.diretor, r.vendedor, r.gerente, r.salesforce, r.campanha, r.formulario, (r.salesforce && r.campanha && r.formulario) ? 'Preenchida' : 'Pendente', r.preenchidoEm].map(cel).join(';'));
+    const blob = new Blob(['\ufeff' + [cab.map(cel).join(';'), ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: 'vendas-nao-encontradas-' + P.fechamento + '.csv' }); document.body.append(a); a.click(); a.remove();
+    toast(P.rows.length + ' vendas exportadas');
+  } catch (e) { toast(e.message, true); }
 });
 $('#nrExcluir').addEventListener('click', async () => {
   const f = PNR && PNR.fechamentos.find(x => x.id === PNR.fechamento); if (!f) return;
