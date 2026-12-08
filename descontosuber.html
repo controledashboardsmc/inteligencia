@@ -1608,7 +1608,7 @@ const EL_CFG = {
 let EL = null, EL_V = '', ELF = { pessoa: '', status: '', mes: '', q: '' };
 async function carregarEqLista(v, forcar) {
   const cfg = EL_CFG[v]; if (EL_V !== v) ELF = { pessoa: '', status: '', mes: '', q: '' };
-  EL_V = v; $('#elTit').textContent = cfg.tit; $('#elSub').textContent = cfg.sub + ' Somente visualização.';
+  EL_V = v; $('#elTit').textContent = cfg.tit; $('#elSub').textContent = cfg.sub + (v === 'eqhist' ? ' Somente visualização.' : ' Você pode responder pela sua equipe.');
   $('#elTools').replaceChildren(); $('#elBody').replaceChildren(carregando());
   try { EL = await apiCache('equipeLista', forcar === true, { lista: cfg.lista }); if (EL_V === v) renderEqLista(); }
   catch (e) { $('#elBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
@@ -1645,21 +1645,67 @@ function renderEqLista() {
     const pend = lista.filter(r => r.status === 'Pendente');
     b.append(h('div', { class: 'kpis' }, kpi('Corridas', lista.length, null, true), kpi('Pendentes', pend.length, brl(pend.reduce((a, r) => a + r.valor, 0))),
       kpi('Foi venda', lista.filter(r => r.status === 'Foi venda').length), kpi('Não foi venda', lista.filter(r => r.status === 'Não foi venda').length)));
-    cab = ['Pessoa', 'Data', 'ID', 'Partida', 'Destino', 'Valor', 'Status', 'Cliente', 'Processo'].map(t => h('th', { class: t === 'Valor' ? 'r' : '', text: t }));
+    cab = ['Pessoa', 'Data', 'ID', 'Partida', 'Destino', 'Valor', 'Status', 'Cliente', 'Processo', ''].map(t => h('th', { class: t === 'Valor' ? 'r' : '', text: t }));
     linhas = mostra.map(r => h('tr', {}, h('td', {}, h('b', { text: r.pessoa })), h('td', { text: r.data }), h('td', { class: 'muted', text: r.id }), h('td', { text: r.partida }), h('td', { text: r.destino }),
-      h('td', { class: 'r', text: brl(r.valor) }), h('td', {}, chipSt(r.status)), h('td', { text: r.cliente || '—' }), h('td', { text: r.processo || '—' })));
+      h('td', { class: 'r', text: brl(r.valor) }), h('td', {}, chipSt(r.status)), h('td', { text: r.cliente || '—' }), h('td', { text: r.processo || '—' }),
+      h('td', { class: 'r' }, h('button', { class: 'btn sm ' + (r.status === 'Pendente' ? 'brand' : 'ghost'), onclick: () => responderCorrida(r) }, r.status === 'Pendente' ? 'Responder' : 'Editar'))));
   } else {
     const pend = lista.filter(r => r.status === 'Pendente');
     b.append(h('div', { class: 'kpis k3' }, kpi('Vendas', lista.length, null, true), kpi('Pendentes', pend.length), kpi('Preenchidas', lista.length - pend.length)));
-    cab = ['Gerente', 'Cliente', 'Processo', 'Data contrato', 'Empreend.', 'Tipo venda', 'Vendedor(a)', 'Status', 'Telefone do lead', 'Campanha'].map(t => h('th', { text: t }));
+    cab = ['Gerente', 'Cliente', 'Processo', 'Data contrato', 'Empreend.', 'Tipo venda', 'Vendedor(a)', 'Status', 'Telefone do lead', 'Campanha', ''].map(t => h('th', { text: t }));
     linhas = mostra.map(r => h('tr', {}, h('td', {}, h('b', { text: r.pessoa })), h('td', { text: r.cliente }),
       h('td', {}, r.link ? h('a', { class: 'anapro', href: r.link, target: '_blank', rel: 'noopener noreferrer', title: 'Abrir processo no Anapro' }, h('img', { src: ANAPRO_ICO, alt: 'Anapro' })) : (ehLink(r.processo) ? '—' : r.processo || '—')),
-      h('td', { text: r.data }), h('td', { text: r.empreend }), h('td', { text: r.tipovenda }), h('td', { text: r.vendedor }), h('td', {}, chipSt(r.status)), h('td', { text: r.salesforce || '—' }), h('td', { text: r.campanha || '—' })));
+      h('td', { text: r.data }), h('td', { text: r.empreend }), h('td', { text: r.tipovenda }), h('td', { text: r.vendedor }), h('td', {}, chipSt(r.status)), h('td', { text: r.salesforce || '—' }), h('td', { text: r.campanha || '—' }),
+      h('td', { class: 'r' }, h('button', { class: 'btn sm ' + (r.status === 'Pendente' ? 'brand' : 'ghost'), onclick: () => responderVenda(r) }, r.status === 'Pendente' ? 'Responder' : 'Editar'))));
   }
   if (!lista.length) { b.append(vazio('Nada encontrado', 'Ajuste os filtros acima.', false)); return; }
   b.append(h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, cab)), h('tbody', {}, linhas))));
   if (lista.length > MAX) b.append(h('p', { class: 'nota', text: 'Mostrando ' + MAX + ' de ' + lista.length + '. Use os filtros para ver as demais.' }));
   if (!hist) b.append(h('p', { class: 'nota', text: 'Base ativa: ' + L.base + '.' }));
+}
+
+/* Responder pela equipe (superintendente/diretor) */
+async function responderCorrida(r) {
+  let venda = r.status === 'Foi venda' ? 'SIM' : r.status === 'Não foi venda' ? 'NÃO' : '';
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Foi venda?', style: 'margin-bottom:12px' },
+    h('button', { type: 'button', 'data-v': 'SIM', text: 'Foi venda' }), h('button', { type: 'button', 'data-v': 'NÃO', text: 'Não foi venda' }));
+  const cli = h('input', { class: 'inp', placeholder: 'Nome do cliente', maxlength: '120', value: r.cliente || '', style: 'margin-bottom:10px' });
+  const proc = h('input', { class: 'inp', placeholder: 'Nº do processo', maxlength: '60', value: r.processo || '' });
+  const pinta = () => { $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === venda))); cli.disabled = proc.disabled = venda !== 'SIM'; };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { venda = b.dataset.v; pinta(); } }); pinta();
+  const erro = h('div', { class: 'err', style: 'margin-top:10px' }), corpo = h('div', {}, seg, cli, proc, erro);
+  for (;;) {
+    const ok = await modal({ titulo: 'Responder corrida de ' + r.pessoa, msg: [r.data, r.partida + ' → ' + r.destino, brl(r.valor)].filter(Boolean).join(' · '), corpo, ok: 'Salvar' });
+    if (!ok) return;
+    if (!venda) { erro.textContent = 'Marque se foi venda ou não.'; continue; }
+    if (venda === 'SIM' && (cli.value.trim().length < 2 || !proc.value.trim())) { erro.textContent = 'Informe o nome do cliente e o nº do processo.'; continue; }
+    break;
+  }
+  try {
+    await api('salvar', { itens: [{ chave: r.chave, venda, cliente: venda === 'SIM' ? cli.value.trim() : '', processo: venda === 'SIM' ? proc.value.trim() : '' }] });
+    r.status = venda === 'SIM' ? 'Foi venda' : 'Não foi venda'; r.cliente = venda === 'SIM' ? cli.value.trim() : ''; r.processo = venda === 'SIM' ? proc.value.trim() : '';
+    CACHE = {}; renderEqLista(); toast('Corrida de ' + r.pessoa + ' salva');
+  } catch (e) { toast(e.message, true); }
+}
+async function responderVenda(r) {
+  const camps = (EL && EL.campanhas) || [];
+  if (!camps.length) { toast('A lista de campanhas ainda não foi cadastrada pelo Marketing.', true); return; }
+  const tel = h('input', { class: 'inp', type: 'tel', placeholder: 'Telefone do lead (com DDD)', maxlength: '40', value: r.salesforce || '', style: 'margin-bottom:10px' });
+  const ops = camps.slice(); if (r.campanha && !ops.includes(r.campanha)) ops.unshift(r.campanha);
+  const camp = h('select', { class: 'inp' }, h('option', { value: '' }, 'Selecione a campanha'), ...ops.map(o => h('option', { value: o, selected: o === r.campanha }, o)));
+  const erro = h('div', { class: 'err', style: 'margin-top:10px' }), corpo = h('div', {}, tel, camp, erro);
+  for (;;) {
+    const ok = await modal({ titulo: 'Responder venda de ' + r.pessoa, msg: [r.cliente, r.empreend, r.data].filter(Boolean).join(' · '), corpo, ok: 'Salvar' });
+    if (!ok) return;
+    if ((tel.value.match(/\d/g) || []).length < 8) { erro.textContent = 'Informe o telefone do lead com DDD.'; continue; }
+    if (!camp.value) { erro.textContent = 'Escolha a campanha.'; continue; }
+    break;
+  }
+  try {
+    await api('salvarNR', { itens: [{ chave: r.chave, salesforce: tel.value.trim(), campanha: camp.value }] });
+    r.salesforce = tel.value.trim(); r.campanha = camp.value; r.status = 'Preenchida';
+    CACHE = {}; renderEqLista(); toast('Venda de ' + r.pessoa + ' salva');
+  } catch (e) { toast(e.message, true); }
 }
 
 /* ---------- Usuários ---------- */
