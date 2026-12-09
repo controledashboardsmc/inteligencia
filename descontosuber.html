@@ -1043,8 +1043,8 @@ function renderPainel() {
   }
   b.append(h('div', { class: 'tools', style: 'margin-top:6px' }, h('span', { class: 'lbl', text: 'Agrupar valores por' }),
     h('div', { class: 'pills' }, Object.keys(nomes).map(d => h('button', { class: 'pill', 'aria-pressed': String(d === DIM), onclick: () => { DIM = d; renderPainel(); } }, nomes[d])))));
-  b.append(tabela(BO ? 'Corridas com motivo' : 'Vendas confirmadas', BO ? 'Corridas em que o BACKOFFICE já informou o motivo.' : 'Só corridas marcadas como "foi venda".', agrupa(cR), false, BO ? 'Nenhum motivo informado ainda.' : 'Nenhuma venda confirmada ainda.'),
-    tabela('Corridas sem preenchimento', BO ? 'Corridas em que o BACKOFFICE ainda não informou o motivo.' : 'Valor das corridas que os usuários ainda não responderam. Não entra no total confirmado.', agrupa(pR), true, 'Nenhuma corrida pendente.'));
+  b.append(...[tabela(BO ? 'Corridas com motivo' : 'Vendas confirmadas', BO ? 'Corridas em que o BACKOFFICE já informou o motivo.' : 'Só corridas marcadas como "foi venda".', agrupa(cR), false, BO ? 'Nenhum motivo informado ainda.' : 'Nenhuma venda confirmada ainda.'),
+    BO && tabela('Corridas sem preenchimento', BO ? 'Corridas em que o BACKOFFICE ainda não informou o motivo.' : 'Valor das corridas que os usuários ainda não responderam. Não entra no total confirmado.', agrupa(pR), true, 'Nenhuma corrida pendente.')].filter(Boolean));
   // quem ainda não preencheu (respeita os filtros acima)
   const pendL = Object.values(rowsF.reduce((acc, r) => { const p = porPessoa[r.k]; if (p && p.pend > 0) acc[r.k] = p; return acc; }, {})).sort((a, c) => c.pend - a.pend || a.nome.localeCompare(c.nome, 'pt-BR'));
   const totPend = sum(pendL, p => p.pend);
