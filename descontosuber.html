@@ -159,6 +159,7 @@ tr.acima td{background:rgba(236,29,36,.05)}
 .vazio p{margin:0 auto;color:var(--muted);max-width:44ch}
 
 /* ---------- CONFIG ---------- */
+.tbl-hier td.hier-mail{font-size:.8rem;word-break:break-all}
 .ini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .ini-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .ini-card.pend{border-color:rgba(236,29,36,.45);box-shadow:0 0 0 1px rgba(236,29,36,.15)}
@@ -315,6 +316,9 @@ dialog .acoes{margin-top:18px}
     <button class="nav-btn" id="navEqNR" data-view="eqnr" hidden>
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
+    <button class="nav-btn" id="navHier" data-view="hierarquia" hidden>
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>Hierarquia
+    </button>
     <button class="nav-btn" id="navVendas" data-view="vendas" hidden>
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Vendas não encontradas
     </button>
@@ -379,6 +383,14 @@ dialog .acoes{margin-top:18px}
           <button class="btn ghost" id="iniAtual" type="button">Atualizar dados</button>
         </div>
         <div id="iniBody"></div>
+      </section>
+
+      <section id="vHier" hidden>
+        <div class="page-head">
+          <div><h1>Hierarquia</h1><p id="hierSub">Pessoas ativas abaixo de você na estrutura comercial.</p></div>
+          <button class="btn ghost" id="hierAtual" type="button">Atualizar dados</button>
+        </div>
+        <div id="hierBody"></div>
       </section>
 
       <section id="vEquipe" hidden>
@@ -520,7 +532,7 @@ dialog .acoes{margin-top:18px}
               <div class="field"><label for="nuSenha">Senha</label>
                 <div class="inp-pw"><input class="inp" id="nuSenha" type="text" required minlength="6" autocomplete="off"><button type="button" id="nuGerar">Gerar</button></div>
               </div>
-              <div class="field"><label for="nuPerfil">Perfil</label><select class="inp" id="nuPerfil"><option value="USER">Usuário</option><option value="BACKOFFICE">BACKOFFICE</option><option value="ADM">ADM</option></select></div>
+              <div class="field"><label for="nuPerfil">Perfil</label><select class="inp" id="nuPerfil"><option value="USER">Gerente</option><option value="BACKOFFICE">BACKOFFICE</option><option value="ADM">ADM</option></select></div>
               <button class="btn brand" type="submit">Criar acesso</button>
             </form>
             <div id="semAcessoBox" hidden style="margin-top:16px"><span class="lbl">Solicitantes da base atual sem acesso (clique para preencher o nome)</span><div class="chips" id="semAcesso"></div></div>
@@ -674,10 +686,11 @@ async function arrancar() {
 function iniciar(u) {
   $('#toast').className = 'toast'; SESSAO = u; $('#telaLogin').hidden = true; $('#tela').hidden = false;
   $('#boasVindas').replaceChildren('Bem-vindo, ', h('b', { text: u.nome }));
-  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = NOME_PERFIL[u.perfil] ? NOME_PERFIL[u.perfil].toUpperCase() : 'USUÁRIO';
+  $('#nomeUser').textContent = u.nome; $('#perfilUser').textContent = NOME_PERFIL[u.perfil] ? NOME_PERFIL[u.perfil].toUpperCase() : 'GERENTE';
   $('#avatar').textContent = (u.nome.trim()[0] || '?').toUpperCase();
   const adm = u.perfil === 'ADM', lider = u.perfil === 'SUPERINTENDENTE' || u.perfil === 'DIRETOR';
   $('#navInicio').hidden = adm;
+  $('#navHier').hidden = !(u.perfil === 'USER' || lider);
   $('#navEquipe').hidden = $('#navEqHist').hidden = $('#navEqCor').hidden = $('#navEqNR').hidden = !lider;
   $('#navVendas').hidden = u.perfil !== 'USER'; $('#navVendasAdm').hidden = !adm;
   $('#navConfig').hidden = $('#navBO').hidden = $('#navImp').hidden = $('#navHist').hidden = $('#navLim').hidden = !adm; $('#navCorridas').hidden = adm || lider; $('#navGastos').hidden = adm || lider || u.perfil === 'BACKOFFICE';
@@ -689,9 +702,10 @@ function iniciar(u) {
   mostrar(adm ? 'config' : 'inicio');
 }
 function mostrar(v) {
-  $('#vInicio').hidden = v !== 'inicio'; $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas'; $('#vEquipe').hidden = v !== 'equipe'; $('#vEqLista').hidden = !['eqhist', 'eqcor', 'eqnr'].includes(v);
+  $('#vInicio').hidden = v !== 'inicio'; $('#vHier').hidden = v !== 'hierarquia'; $('#vCorridas').hidden = v !== 'corridas'; $('#vConfig').hidden = v !== 'config' && v !== 'importar' && v !== 'admbo'; $('#vGastos').hidden = v !== 'gastos'; $('#vHist').hidden = v !== 'hist'; $('#vLim').hidden = v !== 'lim'; $('#vVendas').hidden = v !== 'vendas'; $('#vVendasAdm').hidden = v !== 'admvendas'; $('#vEquipe').hidden = v !== 'equipe'; $('#vEqLista').hidden = !['eqhist', 'eqcor', 'eqnr'].includes(v);
   $$('.nav-btn[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
   if (v === 'inicio') { carregarInicio(); return; }
+  if (v === 'hierarquia') { carregarHier(); return; }
   if (v === 'equipe') { carregarEquipe(); return; }
   if (v === 'eqhist' || v === 'eqcor' || v === 'eqnr') { carregarEqLista(v); return; }
   if (v === 'vendas') { carregarVendasNR(); return; }
@@ -721,7 +735,7 @@ function setBadge(id, n) {
   if (!e) { e = h('span', { class: 'badge' }); b.append(e); }
   e.textContent = n > 99 ? '99+' : n; e.setAttribute('aria-label', n + ' pendente' + (n > 1 ? 's' : ''));
 }
-const NOME_PERFIL = { ADM: 'ADM', USER: 'Usuário', BACKOFFICE: 'BACKOFFICE', SUPERINTENDENTE: 'Superintendente', DIRETOR: 'Diretor' };
+const NOME_PERFIL = { ADM: 'ADM', USER: 'Gerente', BACKOFFICE: 'BACKOFFICE', SUPERINTENDENTE: 'Superintendente', DIRETOR: 'Diretor' };
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
 const ICON_CAR = '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg>';
 
@@ -1578,6 +1592,62 @@ $('#formCamp').addEventListener('submit', async ev => {
    ============================================================ */
 let EQ = null, EQ_SEC = 'cor';
 /* ============================================================
+   HIERARQUIA (GERENTE, SUPERINTENDENTE, DIRETOR) — somente visualização
+   ============================================================ */
+let HIER = null, HF = { q: '', dir: '', sup: '', ger: '' };
+async function carregarHier() {
+  $('#hierBody').replaceChildren(carregando());
+  try { HIER = await api('hierarquia'); HF = { q: '', dir: '', sup: '', ger: '' }; renderHier(); }
+  catch (e) { $('#hierBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
+}
+$('#hierAtual').addEventListener('click', async () => { await carregarHier(); toast('Dados atualizados'); });
+function renderHier() {
+  const b = $('#hierBody'), r = HIER; b.replaceChildren();
+  const papel = { USER: 'gerente', SUPERINTENDENTE: 'superintendente', DIRETOR: 'diretor' }[r.perfil];
+  const coluna = { USER: 'Gerente', SUPERINTENDENTE: 'Superintendente', DIRETOR: 'Diretor' }[r.perfil];
+  $('#hierSub').textContent = 'Pessoas ativas que têm você (' + SESSAO.nome + ') como ' + papel + ' na planilha de hierarquia. Somente visualização.';
+  if (r.indisponivel) { b.append(h('div', { class: 'alert warn', text: r.indisponivel })); return; }
+  if (!r.rows.length) { b.append(vazio('Ninguém encontrado abaixo de você', 'Nenhuma pessoa ativa tem "' + SESSAO.nome + '" na coluna ' + coluna + ' da planilha de hierarquia. A busca usa o seu nome de usuário: ele precisa ser igual ao apelido usado na planilha. Se estiver diferente, avise o Marketing.', false)); return; }
+  const n = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const ord = arr => [...new Set(arr.filter(Boolean))].sort((a, c) => a.localeCompare(c, 'pt-BR'));
+  const T = r.rows;
+  // filtros encadeados: Diretor > Superintendente > Gerente (cada perfil vê só os níveis abaixo dele)
+  // Diretor que é o próprio superintendente das linhas (ex.: YAGO) não tem superintendentes abaixo: some o filtro e o cartão
+  const ch = x => n(x).toUpperCase().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, '');
+  const temDir = r.perfil === 'DIRETOR' && T.some(x => x.sup && ch(x.sup) !== ch(SESSAO.nome)), temSup = r.perfil !== 'USER';
+  // opções agrupadas pela mesma regra do servidor: "ISABELLA." e "ISABELLA" viram uma opção só
+  const opcoes = arr => { const m = new Map(); arr.forEach(v => { const k = ch(v); if (k && !m.has(k)) m.set(k, String(v).trim().replace(/[^A-Za-z0-9À-ÿ]+$/, '')); }); return [...m].map(([v, t]) => ({ v, t })).sort((a, c) => a.t.localeCompare(c.t, 'pt-BR')); };
+  const sups = opcoes(T.map(x => x.sup)); if (HF.sup && !sups.some(o => o.v === HF.sup)) HF.sup = '';
+  const base2 = T.filter(x => !HF.sup || ch(x.sup) === HF.sup);
+  const gers = opcoes(base2.map(x => x.gerente)); if (HF.ger && !gers.some(o => o.v === HF.ger)) HF.ger = '';
+  const q = n(HF.q);
+  const F = base2.filter(x => (!HF.ger || ch(x.gerente) === HF.ger) && (!q || n(x.nome + ' ' + x.apelido + ' ' + x.email).includes(q)));
+  const distintos = arr => new Set(arr.map(ch).filter(Boolean)).size;
+  const filtrado = HF.q || HF.dir || HF.sup || HF.ger;
+  const kpi = (l, v, s2, d) => h('div', { class: 'kpi' + (d ? ' dest' : '') }, h('div', { class: 'l', text: l }), h('div', { class: 'n', text: v }), s2 && h('div', { class: 's', text: s2 }));
+  const qtd = (x, um, varios) => x + ' ' + (x === 1 ? um : varios);
+  b.append(h('div', { class: 'kpis' },
+    kpi('Pessoas ativas', String(F.length), filtrado ? 'de ' + T.length + ' (com filtro)' : 'abaixo de você', true),
+    kpi('Gerentes', String(distintos(F.map(x => x.gerente))), 'distintos na lista'),
+    temDir && kpi('Superintendentes', String(distintos(F.map(x => x.sup))), 'distintos na lista'),
+    kpi('Sem e-mail', String(F.filter(x => !x.email).length), 'pessoas sem e-mail na planilha')));
+  const sel = (rot, ops, k) => { const e = h('select', { class: 'inp', 'aria-label': rot, style: 'max-width:240px;height:40px' }, h('option', { value: '' }, rot + ': todos'), ...ops.map(o => h('option', { value: o.v, selected: o.v === HF[k] }, o.t))); e.addEventListener('change', () => { HF[k] = e.value; renderHier(); }); return e; };
+  const busca = h('input', { class: 'inp', type: 'search', placeholder: 'Buscar nome, apelido ou e-mail', value: HF.q, 'aria-label': 'Buscar pessoa', style: 'max-width:320px;height:40px' });
+  busca.addEventListener('input', () => { HF.q = busca.value; clearTimeout(renderHier.t); renderHier.t = setTimeout(() => { renderHier(); const x = $('#hierBody input[type=search]'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }, 250); });
+  b.append(h('div', { class: 'tools' },
+    temDir && sel('Superintendente', sups, 'sup'),
+    temSup && sel('Gerente', gers, 'ger'),
+    busca,
+    filtrado && h('button', { class: 'btn ghost sm', onclick: () => { HF = { q: '', dir: '', sup: '', ger: '' }; renderHier(); } }, 'Limpar filtros')));
+  const cel = v => h('td', { text: v || '-' });
+  b.append(h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl-hier' },
+    h('thead', {}, h('tr', {}, ['Nome completo', 'Apelido', 'Gerente', 'Superintendente', 'Diretor', 'Situação', 'E-mail'].map(t => h('th', { text: t })))),
+    h('tbody', {}, F.length ? F.map(x => h('tr', {}, h('td', {}, h('b', { text: x.nome })), cel(x.apelido), cel(x.gerente), cel(x.sup), cel(x.dir), h('td', {}, h('span', { class: 'chip ok', text: x.situacao })), h('td', { class: 'hier-mail', text: x.email || '-' })))
+      : h('tr', {}, h('td', { colspan: '7', class: 'muted', text: 'Ninguém com esses filtros.' }))))));
+  b.append(h('p', { class: 'nota', text: qtd(F.length, 'pessoa listada', 'pessoas listadas') + '. Fonte: planilha de hierarquia do time comercial (só situação ATIVO). Para corrigir um nome, gerente ou e-mail, ajuste na planilha de origem.' }));
+}
+
+/* ============================================================
    INÍCIO (USER, BACKOFFICE, SUPERINTENDENTE, DIRETOR)
    ============================================================ */
 async function carregarInicio() {
@@ -1640,7 +1710,7 @@ async function carregarEquipe() {
     const sups = [...new Set(EQ.membros.map(m => m.sup).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     sel.replaceChildren(h('option', { value: '' }, 'Superintendente: todos'), ...sups.map(x => h('option', { value: x, selected: x === atual }, x)), h('option', { value: '__sem', selected: atual === '__sem' }, 'Sem superintendente'));
     sel.hidden = !dir;
-    $('#eqSub').textContent = (dir ? 'Usuários que respondem a você e às equipes dos seus superintendentes.' : 'Usuários que respondem a você.') + ' Somente visualização.';
+    $('#eqSub').textContent = (dir ? 'Gerentes que respondem a você e às equipes dos seus superintendentes.' : 'Gerentes que respondem a você.') + ' Somente visualização.';
     renderEquipe();
   } catch (e) { $('#eqBody').replaceChildren(h('div', { class: 'alert err', text: e.message })); }
 }
@@ -1654,7 +1724,7 @@ function membrosFiltrados() {
 }
 function renderEquipe() {
   const b = $('#eqBody'), M = membrosFiltrados(); b.replaceChildren();
-  if (!EQ.membros.length) { b.append(vazio('Ninguém na sua equipe ainda', 'O Marketing ainda não ligou usuários a você. Peça ao ADM para preencher "Responde a" na lista de usuários.', false)); return; }
+  if (!EQ.membros.length) { b.append(vazio('Ninguém na sua equipe ainda', 'O Marketing ainda não ligou gerentes a você. Peça ao ADM para preencher "Responde a" na lista de usuários.', false)); return; }
   const kpi = (l, n, s, dest) => h('div', { class: 'kpi' + (dest ? ' dest' : '') }, h('div', { class: 'l', text: l }), h('div', { class: 'n', text: n }), s && h('div', { class: 's', text: s }));
   const tabela = (cab, linhas, vaziaTxt) => h('div', { class: 'tbl-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, cab.map(([t, r]) => h('th', { class: r ? 'r' : '', text: t })))),
     h('tbody', {}, linhas.length ? linhas : h('tr', {}, h('td', { colspan: String(cab.length), class: 'muted', text: vaziaTxt })))));
@@ -1808,7 +1878,7 @@ $('#nuGerar').addEventListener('click', () => { $('#nuSenha').value = gerarSenha
 async function carregarUsuarios() {
   try {
     const BOu = MODO_PAINEL === 'BACKOFFICE', sp = $('#nuPerfil'), antes = sp.value;
-    sp.replaceChildren(...(BOu ? [h('option', { value: 'BACKOFFICE' }, 'BACKOFFICE')] : [h('option', { value: 'USER' }, 'Usuário'), h('option', { value: 'SUPERINTENDENTE' }, 'Superintendente'), h('option', { value: 'DIRETOR' }, 'Diretor'), h('option', { value: 'ADM' }, 'ADM')]));
+    sp.replaceChildren(...(BOu ? [h('option', { value: 'BACKOFFICE' }, 'BACKOFFICE')] : [h('option', { value: 'USER' }, 'Gerente'), h('option', { value: 'SUPERINTENDENTE' }, 'Superintendente'), h('option', { value: 'DIRETOR' }, 'Diretor'), h('option', { value: 'ADM' }, 'ADM')]));
     if ([...sp.options].some(o => o.value === antes)) sp.value = antes;
     $('#nuTit').textContent = BOu ? 'Novo acesso BACKOFFICE' : 'Novo acesso';
     const j = await api('usuarios', { tipo: MODO_PAINEL }); const tb = $('#tbUsers'); tb.replaceChildren();
