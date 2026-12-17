@@ -400,7 +400,7 @@ dialog .acoes{margin-top:18px}
       </section>
 
       <section id="vEmp" hidden>
-        <iframe id="empFrame" class="emp-frame" title="Mapa de Empreendimentos Metrocasa"></iframe>
+        <iframe id="empFrame" class="emp-frame" title="Mapa de Empreendimentos Metrocasa" allow="fullscreen" allowfullscreen></iframe>
       </section>
 
       <section id="vEquipe" hidden>
@@ -2038,6 +2038,12 @@ main{flex:1;min-height:0;position:relative;display:flex}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:500}
 .overlay[hidden]{display:none}
 .overlay div{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 24px;text-align:center;max-width:320px}
+.btn-exp{position:absolute;top:10px;left:56px;z-index:700;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12)}
+.btn-exp:hover{color:var(--red)}
+.btn-exp:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+body.map-full #view-mapa{position:fixed;inset:0;z-index:3000;background:#e8eaee}
+body.map-full{overflow:hidden}
+body.map-full .btn-exp{background:var(--red);color:#fff}
 .legend{position:absolute;left:14px;bottom:22px;z-index:600;background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:6px;max-width:240px}
 .legend .lg-row{display:flex;align-items:center;gap:8px}
 .legend .lg-lines{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 6px;font-size:11px;font-weight:700;color:#3b4350}
@@ -2116,6 +2122,8 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
   .top-logo{height:22px}
   #mzPop{left:auto;right:0;width:min(260px,calc(100vw - 28px))}
   #msPop{width:min(340px,calc(100vw - 28px))}
+  .btn-exp .txt{display:none}
+  .btn-exp{padding:0 10px}
   .legend{font-size:11px;padding:8px 10px;gap:4px;bottom:28px;max-width:190px}
   .legend .lg-row:last-of-type{display:none}
 }
@@ -2183,6 +2191,7 @@ html,body{background:transparent}
   <main>
     <section class="view" id="view-mapa" role="tabpanel" aria-labelledby="tab-mapa">
       <div id="map" aria-label="Mapa dos empreendimentos"></div>
+      <button class="btn-exp" id="btnExp" type="button" aria-pressed="false" title="Expandir mapa"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="txt">Expandir mapa</span></button>
       <div class="overlay" id="mapEmpty" hidden><div><strong>Nenhum empreendimento encontrado</strong><p style="margin:6px 0 0;color:var(--muted)">Ajuste ou limpe os filtros.</p></div></div>
       <div class="legend" id="legend"></div>
     </section>
@@ -2561,12 +2570,31 @@ async function load(){
 
 /* ===== Abas ===== */
 function showTab(name, fit){
+  if (name === 'tabela' && document.body.classList.contains('map-full')) setFull(false);
   const mapa = name !== 'tabela';
   $('view-mapa').hidden = !mapa; $('view-tabela').hidden = mapa; $('zCount').hidden = mapa; $('countTxt').hidden = !mapa;
   $('tab-mapa').setAttribute('aria-selected', mapa); $('tab-tabela').setAttribute('aria-selected', !mapa);
   try { history.replaceState(null, '', '#' + (mapa ? 'mapa' : 'tabela')); } catch (e) {}
   if (mapa && mapReady){ map.invalidateSize(); if (fit) renderMap(true); }
 }
+
+/* ===== Mapa em tela cheia ===== */
+const EXP_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', CLO_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function setFull(on){
+  document.body.classList.toggle('map-full', on);
+  const b = $('btnExp');
+  b.setAttribute('aria-pressed', on); b.title = on ? 'Sair da tela cheia (Esc)' : 'Expandir mapa';
+  b.querySelector('.ico').innerHTML = on ? CLO_ICO : EXP_ICO;
+  b.querySelector('.txt').textContent = on ? 'Sair da tela cheia' : 'Expandir mapa';
+  try {
+    if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  if (mapReady) setTimeout(() => map.invalidateSize(), 60);
+}
+$('btnExp').addEventListener('click', () => setFull(!document.body.classList.contains('map-full')));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('map-full')) setFull(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('map-full')) setFull(false); });
 
 /* ===== Eventos ===== */
 $('zCount').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; const z = b.dataset.z; if (SELZ.has(z)) SELZ.delete(z); else SELZ.add(z); mzLabel(); if (!$('mzPop').hidden) mzRender(); if (!$('msPop').hidden) msRender(); refresh(false); });
