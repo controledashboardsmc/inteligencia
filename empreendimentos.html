@@ -51,6 +51,19 @@ button,input,select{font:inherit;color:inherit}
 .field select{min-width:200px}
 .clear{height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 14px;font-weight:600;cursor:pointer}
 .clear:hover{border-color:var(--red);color:var(--red)}
+.zcount{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.zcount[hidden]{display:none}
+.zc{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;color:#3b4350;cursor:pointer}
+.zc i{width:10px;height:10px;border-radius:3px;flex:none}
+.zc b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.zc:hover{border-color:var(--red)}
+.zc.on{border-color:var(--red);background:#fff4f4;color:var(--red-dark)}
+.zc.zero{opacity:.45}
+.zc.tot{cursor:default;background:#14161a;border-color:#14161a;color:#c9ced6}
+.zc.tot b{color:#fff}
+.zc.tot small{font-weight:500;color:#9aa1ad;margin-left:-3px}
+.count[hidden]{display:none}
+.zcount:not([hidden])+.count{margin-left:12px}
 .count{margin-left:auto;font-size:13px;color:var(--muted);align-self:center}
 .count b{color:var(--ink)}
 .chip{font-size:12px;padding:6px 10px;border-radius:999px;background:#fff4e5;color:#92400e;border:1px solid #fde1b5;align-self:center}
@@ -135,7 +148,8 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
   .field,.field input,.field select,.ms{width:100%;min-width:0}
   .clear{grid-column:1 / -1;height:36px}
   .chip{grid-column:1 / -1;justify-self:start}
-  .count{grid-column:1 / -1;margin-left:0;width:100%}
+  .count{grid-column:1 / -1;margin-left:0!important;width:100%}
+  .zcount{grid-column:1 / -1;margin-left:0}
   .badge{display:none}
   .top-logo{height:22px}
   #mzPop{left:auto;right:0;width:min(260px,calc(100vw - 28px))}
@@ -192,6 +206,7 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
     <button class="clear" id="btnLimpar" type="button">Limpar filtros</button>
     <span class="chip" id="chipGeo" hidden></span>
     <span class="chip" id="chipSem" hidden></span>
+    <div class="zcount" id="zCount" hidden aria-label="Empreendimentos por zona"></div>
     <div class="count" id="countTxt" aria-live="polite"></div>
   </section>
 
@@ -487,6 +502,11 @@ function refresh(fit){
   $('nMapa').textContent = VIEW.filter(r => r.lat != null).length;
   $('nTabela').textContent = VIEW.length;
   $('countTxt').innerHTML = '<b>' + VIEW.length + '</b> de ' + ALL.length + ' empreendimentos';
+  const zc = {}; VIEW.forEach(r => { if (r.zona) zc[r.zona] = (zc[r.zona] || 0) + 1; });
+  const zonasTodas = [...new Set(ALL.map(r => r.zona).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  $('zCount').innerHTML = zonasTodas.map(z => '<button type="button" class="zc' + (SELZ.has(z) ? ' on' : '') + (zc[z] ? '' : ' zero') + '" data-z="' + esc(z) + '" title="Filtrar por ' + esc(titleCase(z)) + '">' +
+    '<i style="background:' + (ZCOR[z] || '#999') + '"></i>' + esc(titleCase(z).replace('Zona ', '')) + '<b>' + (zc[z] || 0) + '</b></button>').join('') +
+    '<span class="zc tot">Total<b>' + VIEW.length + '</b>' + (VIEW.length !== ALL.length ? '<small>de ' + ALL.length + '</small>' : '') + '</span>';
   updateSem();
   renderTable(); renderMap(fit);
   if (zonasLayer) zonasLayer.setStyle(zonaStyle);
@@ -567,13 +587,14 @@ async function load(){
 /* ===== Abas ===== */
 function showTab(name, fit){
   const mapa = name !== 'tabela';
-  $('view-mapa').hidden = !mapa; $('view-tabela').hidden = mapa;
+  $('view-mapa').hidden = !mapa; $('view-tabela').hidden = mapa; $('zCount').hidden = mapa; $('countTxt').hidden = !mapa;
   $('tab-mapa').setAttribute('aria-selected', mapa); $('tab-tabela').setAttribute('aria-selected', !mapa);
   try { history.replaceState(null, '', '#' + (mapa ? 'mapa' : 'tabela')); } catch (e) {}
   if (mapa && mapReady){ map.invalidateSize(); if (fit) renderMap(true); }
 }
 
 /* ===== Eventos ===== */
+$('zCount').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; const z = b.dataset.z; if (SELZ.has(z)) SELZ.delete(z); else SELZ.add(z); mzLabel(); if (!$('mzPop').hidden) mzRender(); if (!$('msPop').hidden) msRender(); refresh(false); });
 $('tab-mapa').addEventListener('click', () => showTab('mapa', false));
 $('tab-tabela').addEventListener('click', () => showTab('tabela'));
 let tmr;
