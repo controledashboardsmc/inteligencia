@@ -2040,6 +2040,34 @@ main{flex:1;min-height:0;position:relative;display:flex}
 .overlay div{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 24px;text-align:center;max-width:320px}
 .btn-exp{position:absolute;top:10px;left:56px;z-index:700;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12)}
 .btn-exp:hover{color:var(--red)}
+.geo-search{position:absolute;top:10px;left:205px;z-index:1100;width:380px;max-width:calc(100% - 320px)}
+.gs-box{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12);color:var(--muted)}
+.gs-box:focus-within{outline:2px solid var(--red);outline-offset:1px}
+.gs-box input{flex:1;min-width:0;border:0;outline:0;height:100%;font-size:14px;color:var(--ink);background:transparent}
+.gs-box input::-webkit-search-cancel-button{display:none}
+.gs-clear{border:0;background:#f1f2f5;color:#3b4350;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:12px;flex:none}
+.gs-clear:hover{background:var(--red);color:#fff}
+.gs-sug{list-style:none;margin:6px 0 0;padding:6px;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.18);max-height:300px;overflow:auto}
+.gs-sug[hidden],.gs-res[hidden]{display:none}
+.gs-sug li{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:7px;cursor:pointer}
+.gs-sug li:hover,.gs-sug li[aria-selected="true"]{background:#fff4f4}
+.gs-sug li b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.gs-sug li small{font-size:12px;color:var(--muted)}
+.gs-sug .gs-msg{cursor:default;color:var(--muted);font-size:13px}
+.gs-sug .gs-msg:hover{background:none}
+.gs-res{margin-top:6px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:12px;max-height:calc(100vh - 360px);overflow:auto}
+body.map-full .gs-res{max-height:calc(100vh - 90px)}
+.gs-res h4{margin:0 0 2px;font-size:13px;font-weight:700}
+.gs-res .gs-sub{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.gs-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:8px;text-align:left;cursor:pointer}
+.gs-item:hover{background:#fff4f4}
+.gs-item .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.gs-item .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gs-item .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-item .t small{font-size:11.5px;color:var(--muted)}
+.gs-item .d{flex:none;font-size:12.5px;font-weight:700;color:var(--ink);text-align:right}
+.gs-item .d small{display:block;font-size:10.5px;font-weight:500;color:var(--muted)}
+.gs-pt{background:none;border:0}
 .btn-exp:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 body.map-full #view-mapa{position:fixed;inset:0;z-index:3000;background:#e8eaee}
 body.map-full{overflow:hidden}
@@ -2134,6 +2162,9 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
   #mzPop{left:auto;right:0;width:min(260px,calc(100vw - 28px))}
   #msPop{width:min(340px,calc(100vw - 28px))}
   .btn-exp .txt{display:none}
+  .geo-search{left:56px;right:10px;width:auto;max-width:none;top:10px}
+  .leaflet-top.leaflet-right{margin-top:52px}
+  .gs-res{max-height:calc(100vh - 420px)}
   .btn-exp{padding:0 10px}
   .legend{font-size:11px;padding:8px 10px;gap:4px;bottom:28px;max-width:190px}
   .legend .lg-row:last-of-type{display:none}
@@ -2206,6 +2237,15 @@ html,body{background:transparent}
     <section class="view" id="view-mapa" role="tabpanel" aria-labelledby="tab-mapa">
       <div id="map" aria-label="Mapa dos empreendimentos"></div>
       <button class="btn-exp" id="btnExp" type="button" aria-pressed="false" title="Expandir mapa"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="txt">Expandir mapa</span></button>
+      <div class="geo-search" id="geoSearch" role="search">
+        <div class="gs-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="gsInput" type="search" placeholder="Buscar bairro ou rua em São Paulo…" autocomplete="off" aria-label="Buscar bairro ou rua" aria-autocomplete="list" aria-controls="gsSug" aria-expanded="false">
+          <button type="button" id="gsClear" class="gs-clear" aria-label="Limpar busca" hidden>✕</button>
+        </div>
+        <ul class="gs-sug" id="gsSug" role="listbox" hidden></ul>
+        <div class="gs-res" id="gsRes" hidden></div>
+      </div>
       <div class="overlay" id="mapEmpty" hidden><div><strong>Nenhum empreendimento encontrado</strong><p style="margin:6px 0 0;color:var(--muted)">Ajuste ou limpe os filtros.</p></div></div>
       <div class="legend" id="legend"></div>
     </section>
@@ -2528,6 +2568,7 @@ function refresh(fit){
   updateSem();
   renderTable(); renderMap(fit);
   if (zonasLayer) zonasLayer.setStyle(zonaStyle);
+  if (typeof gsPonto !== 'undefined' && gsPonto) gsMostrar(false);
 }
 function updateSem(){
   const sem = ALL.filter(r => r.lat == null);
@@ -2616,6 +2657,105 @@ function showTab(name, fit){
   try { history.replaceState(null, '', '#' + (mapa ? 'mapa' : 'tabela')); } catch (e) {}
   if (mapa && mapReady){ map.invalidateSize(); if (fit) renderMap(true); }
 }
+
+/* ===== Busca de bairro ou rua + empreendimentos mais próximos ===== */
+let gsTimer, gsAbort, gsItems = [], gsSel = -1, gsLayer, gsPonto = null;
+const GS_BBOX = '-46.83,-24.01,-46.36,-23.36';
+const IGNORA = /^(bus_stop|stop|platform|stop_position|bus_station|taxi)$/;
+function distM(a, b){
+  const R = 6371000, t = x => x * Math.PI / 180;
+  const dLa = t(b[0] - a[0]), dLo = t(b[1] - a[1]);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtDist = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+function gsRotulo(p){
+  const nome = p.name || ((p.street || '') + (p.housenumber ? ', ' + p.housenumber : ''));
+  const tipo = /station|halt/.test(p.osm_value || '') ? 'Estação' : { district: 'Bairro', suburb: 'Bairro', neighbourhood: 'Bairro', locality: 'Bairro', street: 'Rua', house: 'Endereço' }[p.type] || 'Local';
+  const onde = [p.type === 'street' || p.type === 'house' || p.type === 'other' ? (p.district || p.locality || '') : '', 'São Paulo'].filter(Boolean).join(' · ');
+  return { nome: tipo === 'Estação' && !/^esta/i.test(nome) ? 'Estação ' + nome : nome, sub: tipo + ' · ' + onde };
+}
+async function gsBuscar(q){
+  if (gsAbort) gsAbort.abort();
+  gsAbort = new AbortController();
+  const ul = $('gsSug');
+  try {
+    const j = await (await fetch('https://photon.komoot.io/api/?limit=12&lang=default&bbox=' + GS_BBOX + '&q=' + encodeURIComponent(q), { signal: gsAbort.signal })).json();
+    const vistos = new Set();
+    gsItems = (j.features || []).filter(f => {
+      const p = f.properties || {};
+      if (p.city !== 'São Paulo' || IGNORA.test(p.osm_value || '')) return false;
+      const r = gsRotulo(p); if (!r.nome) return false;
+      const k = norm(r.nome + '|' + r.sub); if (vistos.has(k)) return false; vistos.add(k);
+      return true;
+    }).slice(0, 7).map(f => { const r = gsRotulo(f.properties); return { nome: r.nome, sub: r.sub, ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]] }; });
+    gsSel = -1;
+    ul.innerHTML = gsItems.length ? gsItems.map((it, i) => '<li role="option" id="gs-o' + i + '" data-i="' + i + '"><b>' + esc(it.nome) + '</b><small>' + esc(it.sub) + '</small></li>').join('')
+                                  : '<li class="gs-msg">Nada encontrado em São Paulo. Tente outro nome ou confira a grafia.</li>';
+    ul.hidden = false; $('gsInput').setAttribute('aria-expanded', 'true');
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    ul.innerHTML = '<li class="gs-msg">Não foi possível buscar agora. Verifique a internet e tente de novo.</li>'; ul.hidden = false;
+  }
+}
+function gsFecharSug(){ $('gsSug').hidden = true; $('gsInput').setAttribute('aria-expanded', 'false'); $('gsInput').removeAttribute('aria-activedescendant'); }
+function gsMarcar(i){
+  gsSel = i;
+  $('gsSug').querySelectorAll('li[data-i]').forEach(li => li.setAttribute('aria-selected', +li.dataset.i === i));
+  if (i >= 0) $('gsInput').setAttribute('aria-activedescendant', 'gs-o' + i);
+}
+function gsEscolher(it){
+  gsPonto = it; $('gsInput').value = it.nome; $('gsClear').hidden = false; gsFecharSug();
+  gsMostrar(true);
+}
+function gsMostrar(fit){
+  if (!gsPonto || !mapReady) return;
+  if (!gsLayer) { map.createPane('busca'); map.getPane('busca').style.zIndex = 640; gsLayer = L.layerGroup().addTo(map); }
+  gsLayer.clearLayers();
+  const p = gsPonto.ll;
+  const perto = VIEW.filter(r => r.lat != null).map(r => ({ r, d: distM(p, [r.lat, r.lng]) })).sort((a, b) => a.d - b.d).slice(0, 5);
+  L.circle(p, { pane: 'busca', radius: 1000, color: '#2563eb', weight: 1.5, opacity: .6, fillColor: '#2563eb', fillOpacity: .06, dashArray: '5 5', interactive: false }).addTo(gsLayer);
+  perto.forEach(x => L.polyline([p, [x.r.lat, x.r.lng]], { pane: 'busca', color: '#14161a', weight: 2, opacity: .55, dashArray: '2 6', interactive: false }).addTo(gsLayer));
+  L.marker(p, { pane: 'busca', interactive: false, icon: L.divIcon({ className: 'gs-pt', iconSize: [22, 22], iconAnchor: [11, 11],
+    html: '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="11" cy="11" r="3" fill="#fff"/></svg>' }) }).addTo(gsLayer);
+  const res = $('gsRes');
+  res.innerHTML = '<h4>Mais próximos de ' + esc(gsPonto.nome) + '</h4><div class="gs-sub">Distância em linha reta' + (VIEW.length !== ALL.length ? ' · respeitando os filtros ativos' : '') + ' · círculo azul = 1 km</div>' +
+    (perto.length ? perto.map((x, i) => '<button type="button" class="gs-item" data-k="' + x.r.lat.toFixed(5) + ',' + x.r.lng.toFixed(5) + '"><span class="n">' + (i + 1) + '</span>' +
+      '<span class="t"><b>' + esc(x.r.nome) + '</b><small>' + esc(titleCase(x.r.zona)) + '</small></span><span class="d">' + fmtDist(x.d) +
+      '<small>' + (x.d < 3000 ? '~' + Math.max(1, Math.round(x.d * 1.3 / 80)) + ' min a pé' : '') + '</small></span></button>').join('')
+                : '<div class="gs-sub">Nenhum empreendimento com os filtros atuais.</div>');
+  res.hidden = false;
+  if (fit) {
+    const pts = [p].concat(perto.map(x => [x.r.lat, x.r.lng]));
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [innerWidth > 720 ? 420 : 20, 60], paddingBottomRight: [40, 40], maxZoom: 16 });
+  }
+}
+function gsLimpar(){
+  gsPonto = null; $('gsInput').value = ''; $('gsClear').hidden = true; $('gsRes').hidden = true; gsFecharSug();
+  if (gsLayer) gsLayer.clearLayers();
+}
+$('gsInput').addEventListener('input', e => {
+  const q = e.target.value.trim(); $('gsClear').hidden = !e.target.value;
+  clearTimeout(gsTimer);
+  if (q.length < 3) { gsFecharSug(); return; }
+  gsTimer = setTimeout(() => gsBuscar(q), 300);
+});
+$('gsInput').addEventListener('keydown', e => {
+  const sugAberta = !$('gsSug').hidden && gsItems.length;
+  if (e.key === 'ArrowDown' && sugAberta) { e.preventDefault(); gsMarcar(Math.min(gsSel + 1, gsItems.length - 1)); }
+  else if (e.key === 'ArrowUp' && sugAberta) { e.preventDefault(); gsMarcar(Math.max(gsSel - 1, 0)); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (sugAberta) gsEscolher(gsItems[Math.max(gsSel, 0)]); }
+  else if (e.key === 'Escape') { if (!$('gsSug').hidden) { e.stopPropagation(); gsFecharSug(); } }
+});
+$('gsSug').addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); gsEscolher(gsItems[+li.dataset.i]); } });
+$('gsClear').addEventListener('click', () => { gsLimpar(); $('gsInput').focus(); });
+$('gsRes').addEventListener('click', e => {
+  const b = e.target.closest('.gs-item'); if (!b) return;
+  const [la, lo] = b.dataset.k.split(',').map(Number);
+  map.setView([la, lo], 16); const m = markerByKey[b.dataset.k]; if (m) setTimeout(() => m.openPopup(), 250);
+});
+document.addEventListener('click', e => { if (!$('geoSearch').contains(e.target)) gsFecharSug(); });
+['click', 'dblclick', 'mousedown', 'touchstart', 'wheel'].forEach(t => $('geoSearch').addEventListener(t, e => e.stopPropagation()));
 
 /* ===== Player de vídeo ===== */
 let ytBack = null;
