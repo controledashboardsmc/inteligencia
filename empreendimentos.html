@@ -78,8 +78,14 @@ main{flex:1;min-height:0;position:relative;display:flex}
 .overlay div{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 24px;text-align:center;max-width:320px}
 .btn-exp{position:absolute;top:10px;left:56px;z-index:700;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12)}
 .btn-exp:hover{color:var(--red)}
-.geo-search{position:absolute;top:10px;left:205px;z-index:1100;width:380px;max-width:calc(100% - 320px)}
-.gs-box{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12);color:var(--muted)}
+.geo-search{position:relative;z-index:1100;width:340px}
+.gs-field[hidden]{display:none}
+.gs-res,.gs-sug{position:absolute;left:0;top:100%;width:max(100%,380px)}
+.gs-box{border:1px solid var(--line)}
+body.map-full .geo-search.gs-over{position:fixed;top:10px;left:236px;z-index:3100;width:380px}
+body.map-full .geo-search.gs-over .gs-box{border-color:transparent}
+.gs-box{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;background:#fff;border-radius:10px;color:var(--muted)}
+body.map-full .gs-over .gs-box{box-shadow:0 1px 3px rgba(16,24,40,.18),0 4px 12px rgba(16,24,40,.12)}
 .gs-box:focus-within{outline:2px solid var(--red);outline-offset:1px}
 .gs-box input{flex:1;min-width:0;border:0;outline:0;height:100%;font-size:14px;color:var(--ink);background:transparent}
 .gs-box input::-webkit-search-cancel-button{display:none}
@@ -95,7 +101,12 @@ main{flex:1;min-height:0;position:relative;display:flex}
 .gs-sug .gs-msg:hover{background:none}
 .gs-res{margin-top:6px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:12px;max-height:calc(100vh - 360px);overflow:auto}
 body.map-full .gs-res{max-height:calc(100vh - 90px)}
+.gs-head{display:flex;align-items:flex-start;gap:8px}
+.gs-head > div{flex:1;min-width:0}
 .gs-res h4{margin:0 0 2px;font-size:13px;font-weight:700}
+.gs-min{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;height:26px;padding:0 8px;font-size:11.5px;font-weight:700;color:#3b4350;cursor:pointer}
+.gs-min:hover{border-color:var(--red);color:var(--red)}
+.gs-res.min .gs-sub,.gs-res.min .gs-list{display:none}
 .gs-res .gs-sub{font-size:11.5px;color:var(--muted);margin-bottom:8px}
 .gs-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:8px;text-align:left;cursor:pointer}
 .gs-item:hover{background:#fff4f4}
@@ -200,9 +211,15 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
   #mzPop{left:auto;right:0;width:min(260px,calc(100vw - 28px))}
   #msPop{width:min(340px,calc(100vw - 28px))}
   .btn-exp .txt{display:none}
-  .geo-search{left:56px;right:10px;width:auto;max-width:none;top:10px}
-  .leaflet-top.leaflet-right{margin-top:52px}
-  .gs-res{max-height:calc(100vh - 420px)}
+  .app{height:auto;min-height:100dvh}
+  main{flex:none;height:72vh;height:72dvh}
+  .legend{max-height:calc(100% - 70px);overflow:auto}
+  .gs-field{grid-column:1 / -1}
+  .geo-search{width:100%}
+  .gs-res,.gs-sug{width:100%}
+  .gs-res{position:static;max-height:none;box-shadow:none;border:1px solid var(--line);margin-top:8px}
+  body.map-full .gs-over .gs-res{position:absolute;max-height:50vh;box-shadow:0 12px 32px rgba(16,24,40,.18)}
+  body.map-full .geo-search.gs-over{left:56px;right:10px;width:auto}
   .btn-exp{padding:0 10px}
   .legend{font-size:11px;padding:8px 10px;gap:4px;bottom:28px;max-width:190px}
   .legend .lg-row:last-of-type{display:none}
@@ -253,6 +270,18 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
         </div>
       </div>
     </div>
+    <div class="field gs-field" id="gsField">
+      <label for="gsInput">Buscar região</label>
+      <div class="geo-search" id="geoSearch" role="search">
+        <div class="gs-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="gsInput" type="search" placeholder="Buscar bairro ou rua em São Paulo…" autocomplete="off" aria-label="Buscar bairro ou rua" aria-autocomplete="list" aria-controls="gsSug" aria-expanded="false">
+          <button type="button" id="gsClear" class="gs-clear" aria-label="Limpar busca" hidden>✕</button>
+        </div>
+        <ul class="gs-sug" id="gsSug" role="listbox" hidden></ul>
+        <div class="gs-res" id="gsRes" hidden></div>
+      </div>
+    </div>
     <button class="clear" id="btnLimpar" type="button">Limpar filtros</button>
     <span class="chip" id="chipGeo" hidden></span>
     <span class="chip" id="chipSem" hidden></span>
@@ -264,15 +293,6 @@ td.cep{white-space:nowrap;font-variant-numeric:tabular-nums;color:#3b4350}
     <section class="view" id="view-mapa" role="tabpanel" aria-labelledby="tab-mapa">
       <div id="map" aria-label="Mapa dos empreendimentos"></div>
       <button class="btn-exp" id="btnExp" type="button" aria-pressed="false" title="Expandir mapa"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="txt">Expandir mapa</span></button>
-      <div class="geo-search" id="geoSearch" role="search">
-        <div class="gs-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="gsInput" type="search" placeholder="Buscar bairro ou rua em São Paulo…" autocomplete="off" aria-label="Buscar bairro ou rua" aria-autocomplete="list" aria-controls="gsSug" aria-expanded="false">
-          <button type="button" id="gsClear" class="gs-clear" aria-label="Limpar busca" hidden>✕</button>
-        </div>
-        <ul class="gs-sug" id="gsSug" role="listbox" hidden></ul>
-        <div class="gs-res" id="gsRes" hidden></div>
-      </div>
       <div class="overlay" id="mapEmpty" hidden><div><strong>Nenhum empreendimento encontrado</strong><p style="margin:6px 0 0;color:var(--muted)">Ajuste ou limpe os filtros.</p></div></div>
       <div class="legend" id="legend"></div>
     </section>
@@ -679,7 +699,7 @@ async function load(){
 function showTab(name, fit){
   if (name === 'tabela' && document.body.classList.contains('map-full')) setFull(false);
   const mapa = name !== 'tabela';
-  $('view-mapa').hidden = !mapa; $('view-tabela').hidden = mapa; $('zCount').hidden = mapa; $('countTxt').hidden = !mapa;
+  $('view-mapa').hidden = !mapa; $('view-tabela').hidden = mapa; $('zCount').hidden = mapa; $('countTxt').hidden = !mapa; $('gsField').hidden = !mapa;
   $('tab-mapa').setAttribute('aria-selected', mapa); $('tab-tabela').setAttribute('aria-selected', !mapa);
   try { history.replaceState(null, '', '#' + (mapa ? 'mapa' : 'tabela')); } catch (e) {}
   if (mapa && mapReady){ map.invalidateSize(); if (fit) renderMap(true); }
@@ -732,6 +752,7 @@ function gsMarcar(i){
   if (i >= 0) $('gsInput').setAttribute('aria-activedescendant', 'gs-o' + i);
 }
 function gsEscolher(it){
+  $('gsRes').classList.remove('min');
   gsPonto = it; $('gsInput').value = it.nome; $('gsClear').hidden = false; gsFecharSug();
   gsMostrar(true);
 }
@@ -746,19 +767,25 @@ function gsMostrar(fit){
   L.marker(p, { pane: 'busca', interactive: false, icon: L.divIcon({ className: 'gs-pt', iconSize: [22, 22], iconAnchor: [11, 11],
     html: '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="11" cy="11" r="3" fill="#fff"/></svg>' }) }).addTo(gsLayer);
   const res = $('gsRes');
-  res.innerHTML = '<h4>Mais próximos de ' + esc(gsPonto.nome) + '</h4><div class="gs-sub">Distância em linha reta' + (VIEW.length !== ALL.length ? ' · respeitando os filtros ativos' : '') + ' · círculo azul = 1 km</div>' +
+  res.innerHTML = '<div class="gs-head"><div><h4>Mais próximos de ' + esc(gsPonto.nome) + '</h4><div class="gs-sub">Distância em linha reta' + (VIEW.length !== ALL.length ? ' · respeitando os filtros ativos' : '') + ' · círculo azul = 1 km</div></div>' +
+    '<button type="button" class="gs-min" id="gsMin" aria-expanded="' + !res.classList.contains('min') + '">' + (res.classList.contains('min') ? 'Mostrar lista' : 'Recolher') + '</button></div><div class="gs-list">' +
     (perto.length ? perto.map((x, i) => '<button type="button" class="gs-item" data-k="' + x.r.lat.toFixed(5) + ',' + x.r.lng.toFixed(5) + '"><span class="n">' + (i + 1) + '</span>' +
       '<span class="t"><b>' + esc(x.r.nome) + '</b><small>' + esc(titleCase(x.r.zona)) + '</small></span><span class="d">' + fmtDist(x.d) +
       '<small>' + (x.d < 3000 ? '~' + Math.max(1, Math.round(x.d * 1.3 / 80)) + ' min a pé' : '') + '</small></span></button>').join('')
-                : '<div class="gs-sub">Nenhum empreendimento com os filtros atuais.</div>');
+                : '<div class="gs-sub">Nenhum empreendimento com os filtros atuais.</div>') + '</div>';
   res.hidden = false;
+  if (mapReady) map.invalidateSize();
   if (fit) {
     const pts = [p].concat(perto.map(x => [x.r.lat, x.r.lng]));
-    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [innerWidth > 720 ? 420 : 20, 60], paddingBottomRight: [40, 40], maxZoom: 16 });
+    const mr = $('map').getBoundingClientRect(), rr = $('gsRes').getBoundingClientRect();
+    const cobreTopo = rr.bottom > mr.top + 10 && rr.top < mr.bottom;
+    const padL = cobreTopo && innerWidth > 720 ? Math.max(20, rr.right - mr.left + 20) : 20;
+    const padT = cobreTopo && innerWidth <= 720 ? Math.max(40, rr.bottom - mr.top + 20) : 40;
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [padL, padT], paddingBottomRight: [40, 40], maxZoom: 16 });
   }
 }
 function gsLimpar(){
-  gsPonto = null; $('gsInput').value = ''; $('gsClear').hidden = true; $('gsRes').hidden = true; gsFecharSug();
+  gsPonto = null; $('gsInput').value = ''; $('gsClear').hidden = true; $('gsRes').hidden = true; gsFecharSug(); if (mapReady) map.invalidateSize();
   if (gsLayer) gsLayer.clearLayers();
 }
 $('gsInput').addEventListener('input', e => {
@@ -777,6 +804,7 @@ $('gsInput').addEventListener('keydown', e => {
 $('gsSug').addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); gsEscolher(gsItems[+li.dataset.i]); } });
 $('gsClear').addEventListener('click', () => { gsLimpar(); $('gsInput').focus(); });
 $('gsRes').addEventListener('click', e => {
+  if (e.target.closest('#gsMin')) { const r = $('gsRes'); r.classList.toggle('min'); const min = r.classList.contains('min'); e.target.textContent = min ? 'Mostrar lista' : 'Recolher'; e.target.setAttribute('aria-expanded', !min); if (mapReady) map.invalidateSize(); return; }
   const b = e.target.closest('.gs-item'); if (!b) return;
   const [la, lo] = b.dataset.k.split(',').map(Number);
   map.setView([la, lo], 16); const m = markerByKey[b.dataset.k]; if (m) setTimeout(() => m.openPopup(), 250);
@@ -815,6 +843,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ytModa
 const EXP_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', CLO_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 function setFull(on){
   document.body.classList.toggle('map-full', on);
+  const gs = $('geoSearch');
+  if (on) { $('view-mapa').appendChild(gs); gs.classList.add('gs-over'); }
+  else { $('gsField').appendChild(gs); gs.classList.remove('gs-over'); }
   const b = $('btnExp');
   b.setAttribute('aria-pressed', on); b.title = on ? 'Sair da tela cheia (Esc)' : 'Expandir mapa';
   b.querySelector('.ico').innerHTML = on ? CLO_ICO : EXP_ICO;
